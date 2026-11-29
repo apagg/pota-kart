@@ -54,7 +54,7 @@ public class BackgroundRecordingTest {
             shell("am start -n "+new ComponentName(context,MainActivity.class).flattenToString());Thread.sleep(500);
             assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED,activity.getState());
             activity.onActivity(a->{a.refreshFiles();a.showSelected();a.showMap(true);assertEquals(android.view.View.VISIBLE,a.mapPanel.getWindowVisibility());assertTrue(a.mapPanel.getHeight()>200);});
-            waitJs(activity,"window.potaAndroidTrackState?.points===3&&window.potaAndroidTrackState?.segments===2");
+            waitJs(activity,"window.potaAndroidTrackState?.points===3&&window.potaAndroidTrackState?.segments===2&&map.getZoom()>=16&&map.getCenter().distanceTo([59,11.00012])<100");
             Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-map-test.png");
             activity.onActivity(a->{a.showTracks();assertTrue(a.tracksVisible());});Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-prototype-test.png");
         }finally{

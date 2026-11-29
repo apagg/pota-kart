@@ -71,7 +71,7 @@ final class MapPanel extends WebView {
                     try{
                         JSONObject data=new JSONObject().put("tracks",tracks).put("fit",fitPending);
                         if(!URL.equals(getUrl())){signature="";return;}
-                        evaluateJavascript("window.potaAndroidApplyTracks ? window.potaAndroidApplyTracks("+data+") : false",result->{if("true".equals(result))fitPending=false;else signature="";});
+                        evaluateJavascript("window.potaAndroidApplyTracks ? window.potaAndroidApplyTracks("+data+") : false",result->{if(dead||request!=generation)return;if("true".equals(result))fitPending=false;else signature="";});
                     }catch(JSONException e){signature="";owner.message("Kunne ikke vise sporet på kartet");}
                 });
             }catch(Exception e){post(()->{if(!dead&&request==generation){signature="";owner.message("Kunne ikke lese sporet");}});}
