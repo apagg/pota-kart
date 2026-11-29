@@ -1,6 +1,6 @@
 # POTA-kart – prosjektkunnskap
 
-Sist gjennomgått: 2026-11-27. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
+Sist gjennomgått: 2026-11-29. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
 
 ## Start en ny arbeidsøkt
 1. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
@@ -13,8 +13,8 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
-- Hovedversjon: 0.12.0 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil appversjon: **0.12.0**; develop: **0.12.7** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Hovedversjon etter godkjent publisering: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
+- Godkjent hovedversjon under publisering: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -299,3 +299,7 @@ Brukeren godkjente fargevalg i 0.12.4 med «det fungerte bra».
 
 ## Fyllgrad og lagvis blanding (2026-11-27)
 Brukeren godkjente tre kontroller under Kartfarger: parkflater (25 %), valgte parker (40 %) og overlapp (50 %), 0–100 %, med prosentvisning, direkte ommaling og nettleserlagring/tilbakestilling. Det ene overlappsnivået gjelder begge fargemoduser. Kyststiens korridor følger park-/valgtfyll. Underliggende park-/korridorfyll klippes bort i synlige overlappssoner; kantstreker og senterlinjer beholdes. Valgt geometri tegner fyll én gang. Canvas-klipping er kun visuell; kildegeometri, hull, GPS, 61 m korridor og treffområder endres ikke. Kontrollområde NO-2542 / NO-0862. Main er fortsatt 0.12.0.
+
+
+## Godkjent hovedversjon og Android-prototype (2026-11-29)
+Brukeren godkjente nåværende develop til main med nytt nummer, 0.12.8. Grønn fullkontroll kreves før sammenslåing og etterpå. Siste POTA-/kulturminnedata og publiserte testkopier fra main bevares. Deretter er en privat Android-prototype godkjent i develop for bakgrunns-GPS og batteritest før hele kartet integreres. Native posisjonstjeneste skal lagre spor lokalt, kun under 10 km/t, med brudd ved pauser/høy fart og GPX-eksport. Telefonens reelle bakgrunns-/batteritest krever brukertest. Android-arbeidet skal ikke følge med denne webutgivelsen.

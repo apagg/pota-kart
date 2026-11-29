@@ -1,6 +1,10 @@
-# POTA Kart 0.12.7
+# POTA Kart 0.12.8
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Versjon 0.12.8 – 2026-11-29
+
+Samler develop som ny hovedversjon: Topografisk Norge, adaptive parkpunkter, egne kartfarger og fyllgrader, korrigert overlappsblanding, oppstartsutsnitt rundt posisjon og Kyststien Vestfold/Telemark. GPS-/kompass- og parkfunksjonene beholdes.
 
 ## Versjon 0.12.7 – 2026-11-27 (develop)
 

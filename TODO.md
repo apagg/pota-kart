@@ -1,9 +1,9 @@
 # POTA-kart – åpne oppgaver
 
-Sist gjennomgått: 2026-11-27. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
+Sist gjennomgått: 2026-11-29. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
 
 ## Develop: Vestfold og Telemark
-- [ ] Ny versjon og main-sammenslåing først når brukeren er fornøyd og godkjenner det.
+- [ ] Fullfør godkjent hovedversjon 0.12.8 med grønne kontroller og bekreftet live publisering.
 
 ## Videre bruk av Oslofjorden-kyststiruter
 - [ ] Ved annen, bredere eller kommersiell bruk: avklar rettigheter med Oslofjorden.com. Se PROJECT.md og `data/coastal/README.md`. Brukeren har lest vilkårene og godkjent ikke-kommersiell bruk 2026-10-11.
@@ -42,3 +42,7 @@ Brukertest av automatisk punktvisning godkjent 2026-11-27.
 
 ## Fast arbeidsregel (ikke en uferdig engangsoppgave)
 Kodeendringer skal committes og testes med endelig grønn GitHub Actions-status, inkludert relevante PC-/mobiltester, før ferdigmelding. Dokumentasjonsendringer alene krever ikke kodetest etter særskilt avtale. Se [PROJECT.md](PROJECT.md).
+
+## Android-prototype – godkjent 2026-11-29
+- [ ] Bygg og test privat GPS-prototype i develop før kartintegrasjon: start/stopp, bakgrunnstjeneste, under 10 km/t, lokal lagring og GPX.
+- [ ] Brukertest skjerm av, GPS-kvalitet og batteribruk på faktisk Android-telefon.
