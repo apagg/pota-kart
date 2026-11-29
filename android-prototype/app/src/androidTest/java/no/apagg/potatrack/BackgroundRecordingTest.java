@@ -30,6 +30,7 @@ public class BackgroundRecordingTest {
         lm.addTestProvider("gps",false,false,false,false,true,true,true,Criteria.POWER_LOW,Criteria.ACCURACY_FINE);lm.setTestProviderEnabled("gps",true);
         try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)){
             waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&typeof window.potaAndroidApplyTracks==='function'");
+            activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());});
             assertTrue(js(activity,"document.title").contains("0.13.0"));
             assertEquals("true",js(activity,"document.body.classList.contains('mobile-layout')"));
             assertEquals("true",js(activity,"typeof Android==='undefined'"));
@@ -51,10 +52,11 @@ public class BackgroundRecordingTest {
             ByteArrayOutputStream xml=new ByteArrayOutputStream();TrackStore.gpx(file,xml);var factory=DocumentBuilderFactory.newInstance();factory.setNamespaceAware(true);var doc=factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml.toByteArray()));assertEquals(2,doc.getElementsByTagNameNS("http://www.topografix.com/GPX/1/1","trkseg").getLength());
             shell("input keyevent KEYCODE_WAKEUP");shell("wm dismiss-keyguard");
             shell("am start -n "+new ComponentName(context,MainActivity.class).flattenToString());Thread.sleep(500);
-            activity.onActivity(a->{a.refreshFiles();a.showSelected();a.showMap(true);});
+            assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED,activity.getState());
+            activity.onActivity(a->{a.refreshFiles();a.showSelected();a.showMap(true);assertEquals(android.view.View.VISIBLE,a.mapPanel.getWindowVisibility());assertTrue(a.mapPanel.getHeight()>200);});
             waitJs(activity,"window.potaAndroidTrackState?.points===3&&window.potaAndroidTrackState?.segments===2");
             Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-map-test.png");
-            activity.onActivity(a->a.showTracks());Thread.sleep(500);shell("screencap -p /sdcard/Download/pota-prototype-test.png");
+            activity.onActivity(a->{a.showTracks();assertTrue(a.tracksVisible());});Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-prototype-test.png");
         }finally{
             context.stopService(new Intent(context,TrackingService.class));lm.removeTestProvider("gps");shell("input keyevent KEYCODE_WAKEUP");
         }

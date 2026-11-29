@@ -53,6 +53,7 @@ public final class MainActivity extends Activity {
     }
     void showMap(boolean fit){mapShown=true;scroll.setVisibility(View.GONE);mapPanel.setVisibility(View.VISIBLE);mapTab.setSelected(true);trackTab.setSelected(false);mapPanel.onResume();handler.postDelayed(()->{if(mapShown)mapPanel.render(selected,fit);},150);}
     void showTracks(){mapShown=false;mapPanel.setVisibility(View.GONE);scroll.setVisibility(View.VISIBLE);mapTab.setSelected(false);trackTab.setSelected(true);refreshFiles();updateStatus();}
+    boolean tracksVisible(){return scroll.isShown()&&scroll.getHeight()>200&&scroll.getWindowVisibility()==View.VISIBLE;}
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     TextView text(LinearLayout root,String s){TextView t=new TextView(this);t.setText(s);t.setTextSize(15);t.setPadding(0,dp(8),0,dp(8));root.addView(t);return t;}
     void button(LinearLayout root,String s,View.OnClickListener click){Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setMinHeight(dp(48));b.setOnClickListener(click);root.addView(b,new LinearLayout.LayoutParams(-1,-2));}
