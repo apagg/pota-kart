@@ -13,8 +13,8 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
-- Hovedversjon etter godkjent publisering: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Godkjent hovedversjon under publisering: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
+- Stabil hovedversjon: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -303,3 +303,6 @@ Brukeren godkjente tre kontroller under Kartfarger: parkflater (25 %), valgte pa
 
 ## Godkjent hovedversjon og Android-prototype (2026-11-29)
 Brukeren godkjente nåværende develop til main med nytt nummer, 0.12.8. Grønn fullkontroll kreves før sammenslåing og etterpå. Siste POTA-/kulturminnedata og publiserte testkopier fra main bevares. Deretter er en privat Android-prototype godkjent i develop for bakgrunns-GPS og batteritest før hele kartet integreres. Native posisjonstjeneste skal lagre spor lokalt, kun under 10 km/t, med brudd ved pauser/høy fart og GPX-eksport. Telefonens reelle bakgrunns-/batteritest krever brukertest. Android-arbeidet skal ikke følge med denne webutgivelsen.
+
+
+Hovedversjon 0.12.8 ble publisert 2026-11-29 etter uttrykkelig godkjenning, PR #7 og grønne develop-/PR-/main-kontroller. Verifikasjon og løpende Android-arbeid dokumenteres i STATUS/TODO.
