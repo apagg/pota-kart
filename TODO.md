@@ -44,5 +44,6 @@ Oppstartsutsnitt rundt posisjon/Fredrikstad er inkludert i godkjent hovedversjon
 Kodeendringer skal committes og testes med endelig grønn GitHub Actions-status, inkludert relevante PC-/mobiltester, før ferdigmelding. Dokumentasjonsendringer alene krever ikke kodetest etter særskilt avtale. Se [PROJECT.md](PROJECT.md).
 
 ## Android-prototype – godkjent 2026-11-29
-Android-prototype 0.1.0 er bygget og testet i develop; APK er klar til fysisk brukertest. Kartintegrasjon avventer denne testen.
-- [ ] Brukertest skjerm av, GPS-kvalitet og batteribruk på faktisk Android-telefon.
+Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at appen virker på telefonen og ønsker videre arbeid. Kartintegrasjon er foreslått som neste trinn; konkret omfang avtales før implementering.
+- [ ] Fullfør brukertest skjerm av, GPS-kvalitet og batteribruk på faktisk Android-telefon.
+- [ ] Test fart over 10 km/t på telefonen, inkludert pause og nytt segment når farten synker.
