@@ -37,8 +37,8 @@ function addKyststienCorridor(layer){
   const polygons=trailCorridorPolygonsFromLayer(layer);
   if(!polygons.length)throw Error('Kunne ikke beregne Kyststiens 61 meter brede belte');
   const corridor=L.geoJSON({type:'Feature',properties:{corridorWidthM:TRAIL_CORRIDOR_WIDTH_M},geometry:{type:'MultiPolygon',coordinates:polygons}},{
-    pane:'trailCorridorPane',interactive:false,
-    style:{color:'#1d4ed8',weight:1,opacity:.65,fillColor:'#1d4ed8',fillOpacity:.28}
+    pane:'trailCorridorPane',renderer:geometryAtlas.corridorRenderer,interactive:false,
+    style:{color:gpsParkColor(layer.options.potaReference,true),weight:1,opacity:.65,fillColor:gpsParkColor(layer.options.potaReference,true),potaParkFill:true,fillOpacity:parkColors.opacity('selected')}
   });
   // Beltet følger stiens livsløp ved flervalg, fjerning og bytte av park.
   layer.addLayer(corridor);
@@ -332,17 +332,24 @@ async function resolveKartverketTrail(link,p){
   const label=trailField(best.c,/^rutenavn$|rute.?navn|route.?name|navn/)||link.officialName;
   return {source:'notrail',geometry:{type:'MultiLineString',coordinates:lines},name:label,id:'Kartverket Turrutebase',officialType:'National Recreation Trail',segmentCount:lines.length,potaSourceUrls:hints.urls,aliasCount:hints.aliases.length};
 }
-// Isolated Oslofjorden source test: never blend the old GIS/Hvaler sources.
-let oslofjordenTrailPromise=null;
+// Reviewed local snapshots; never blend former GIS/Hvaler sources.
+const COASTAL_TRAILS={
+ 'NO-2542':{file:'oslofjorden-ostfold-test.geojson?v=2',region:'Østfold'},
+ 'NO-2590':{file:'oslofjorden-vestfold.geojson?v=1',region:'Vestfold'},
+ 'NO-2641':{file:'oslofjorden-telemark.geojson?v=1',region:'Telemark'}
+};
+const oslofjordenTrailPromises=new Map();
+function coastalTrailRef(ref){return String(ref||'').replace(/^LA-/,'NO-')}
 async function resolveKyststienFallback(link,p){
-  if(!['NO-2542','LA-2542'].includes(p.reference)&&!/kyststien\s*[øo]stfold/i.test(p.name||''))throw Error('Ingen testgeometri for denne ruten');
-  if(!oslofjordenTrailPromise)oslofjordenTrailPromise=(async()=>{
-    const d=await getJSON('data/coastal/oslofjorden-ostfold-test.geojson?v=2');
-    if(d.type!=='FeatureCollection'||d.metadata?.reference!=='NO-2542'||d.metadata?.schemaVersion!==1||!Array.isArray(d.features))throw Error('Ugyldig Oslofjorden-testdatasett');
+ const ref=coastalTrailRef(p.reference),config=COASTAL_TRAILS[ref];
+ if(!config)throw Error('Ingen kyststigeometri for denne ruten');
+ if(!oslofjordenTrailPromises.has(ref))oslofjordenTrailPromises.set(ref,(async()=>{
+    const d=await getJSON('data/coastal/'+config.file);
+    if(d.type!=='FeatureCollection'||d.metadata?.reference!==ref||d.metadata?.schemaVersion!==1||!Array.isArray(d.features))throw Error('Ugyldig Oslofjorden-datasett');
     const lines=[];
     for(const f of d.features){
       if(!f.properties?.includedInPota)continue;
-      if(!['marked-walking-route','walking-suggestion','cycling-alternative'].includes(f.properties.category)||f.properties.reference!=='NO-2542')throw Error('Ugyldig rutekategori');
+      if(!['marked-walking-route','walking-suggestion','cycling-alternative'].includes(f.properties.category)||f.properties.reference!==ref)throw Error('Ugyldig rutekategori');
       const g=f.geometry,parts=g?.type==='LineString'?[g.coordinates]:g?.type==='MultiLineString'?g.coordinates:null;
       if(!parts?.length)throw Error('Mangler rutegeometri');
       for(const line of parts){
@@ -350,16 +357,13 @@ async function resolveKyststienFallback(link,p){
         lines.push(line);
       }
     }
-    if(!lines.length)throw Error('Oslofjorden-testen mangler gangruter');
-    return {source:'notrail',sourceLabel:'Oslofjorden.com – Østfold gang- og sykkelruter',geometry:{type:'MultiLineString',coordinates:lines},name:'Kyststien Østfold',id:'NO-2542 Oslofjorden',officialType:'National Recreation Trail',sourceWebsite:d.metadata.source,sourceSha256:d.metadata.sourceSha256,segmentCount:lines.length,snapshotSource:true};
-  })().catch(e=>{oslofjordenTrailPromise=null;throw e});
-  return oslofjordenTrailPromise;
+    if(!lines.length)throw Error('Oslofjorden-datasettet mangler ruter');
+    return {source:'notrail',sourceLabel:'Oslofjorden.com – '+config.region+' gang- og sykkelruter',geometry:{type:'MultiLineString',coordinates:lines},name:'Kyststien '+config.region,id:ref+' Oslofjorden',officialType:'National Recreation Trail',sourceWebsite:d.metadata.source,sourceSha256:d.metadata.sourceSha256,segmentCount:lines.length,snapshotSource:true};
+  })().catch(e=>{oslofjordenTrailPromises.delete(ref);throw e}));
+  return oslofjordenTrailPromises.get(ref);
 }
 async function resolveNorwayTrail(link,p){
-  const ref=(p&&p.reference)||'';
-  if(ref==='NO-2542'||ref==='LA-2542'||/kyststien\s*[øo]stfold/i.test((p&&p.name)||'')){
-    return await resolveKyststienFallback(link,p);
-  }
+  if(COASTAL_TRAILS[coastalTrailRef(p?.reference)])return resolveKyststienFallback(link,p);
   throw Error('Denne norske stien har foreløpig ingen verifisert geometri i POTA Kart.');
 }
 function inferLink(p){
@@ -416,7 +420,9 @@ async function focusOfficialGeometry(link,p){
     if(!r)throw Error('Ingen verifisert geometri er lagret. Parken vises som punkt.');
 
     const raw=(r.source==='trail'||r.source==='world')?normalizeSpecialGeometry(r.geometry):r.source==='notrail'?{type:'Feature',properties:{name:r.name,id:r.id},geometry:r.geometry}:r.source==='historic'?{type:'Feature',properties:{name:r.name,id:r.id,url:r.url||''},geometry:r.geometry}:r.source==='norway'?{type:'Feature',properties:{name:r.name,id:r.id},geometry:r.geometry}:{type:'Feature',properties:{name:r.name,id:r.id},geometry:transformGeo(r.geometry)};
-    selectedGeo=L.geoJSON(raw,{style:f=>{const t=f.geometry&&f.geometry.type;if(t==='LineString'||t==='MultiLineString'){const isTrail=(r.source==='trail'||r.source==='notrail');return isTrail?{color:gpsParkColor(p.reference,true),weight:isKyststienPark(p)?2:6,opacity:.95}:{weight:6,opacity:.95};}const area=(t==='Polygon'||t==='MultiPolygon')&&!isTrailLink(link);return {color:gpsParkColor(p.reference,true),weight:area?3.5:3,fillColor:gpsParkColor(p.reference,true),fillOpacity:area?.40:.22};},pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:11,weight:4,color:'#2563eb',fillColor:'#60a5fa',fillOpacity:.45})}).addTo(map);
+    selectedGeo=L.geoJSON(raw,{renderer:geometryAtlas.selectedRenderer,potaReference:p.reference,style:f=>{const t=f.geometry&&f.geometry.type;if(t==='LineString'||t==='MultiLineString'){const isTrail=(r.source==='trail'||r.source==='notrail');return isTrail?{color:gpsParkColor(p.reference,true),weight:isKyststienPark(p)?2:6,opacity:.95}:{weight:6,opacity:.95};}const area=(t==='Polygon'||t==='MultiPolygon')&&!isTrailLink(link);return {color:gpsParkColor(p.reference,true),weight:area?3.5:3,fillColor:gpsParkColor(p.reference,true),potaParkFill:area,fillOpacity:area?parkColors.opacity('selected'):.22};},pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:11,weight:4,color:'#2563eb',fillColor:'#60a5fa',fillOpacity:.45})});
+    updateAdaptiveParkPoint(p.reference,selectedGeo);
+    if(parkGeometryVisible(p.reference))selectedGeo.addTo(map);
     if(isKyststienPark(p)&&isTrailLink(link))addKyststienCorridor(selectedGeo);
     st.innerHTML=`Valgt område: <b>${esc(r.name)}</b> fra ${r.source==='trail'?'Naturvårdsverkets offisielle Statliga leder-data':r.source==='world'?'Naturvårdsverkets offisielle World Heritage-data':r.source==='historic'?'Riksantikvarieämbetets offisielle Kulturhistoriska lämningar-data':r.source==='notrail'?'Kartverkets offisielle Turrutebase':r.source==='norway'?(r.sourceLabel||'Miljødirektoratets offisielle Naturbase-data'):'Naturvårdsverkets offisielle REST-data'}${r.officialType?` – offisiell type: <b>${esc(r.officialType)}</b>`:''}${r.id!=null?` (register-ID ${esc(r.id)})`:''}${r.source==='notrail'&&r.segmentCount?` · <b>${r.segmentCount}</b> linjesegmenter`:''}${r.source==='notrail'&&r.directSourceUrls?.length?` · <b>${r.directSourceUrls.length}</b> direkte POTA-geometrikilder`:r.source==='notrail'&&r.potaSourceUrls?.length?` · <b>${r.potaSourceUrls.length}</b> POTA-kildelenker brukt som rutetips`:''}.`;
     if(isKyststienPark(p)&&isTrailLink(link))st.innerHTML+=`<br><span class="small">Kyststien vises som et ${TRAIL_CORRIDOR_WIDTH_M} meter bredt belte (${TRAIL_BUFFER_M} meter på hver side av midtlinjen).</span>`;

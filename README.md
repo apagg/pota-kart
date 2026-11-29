@@ -1,6 +1,38 @@
-# POTA Kart 0.12.0
+# POTA Kart 0.12.8
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Versjon 0.12.8 – 2026-11-29
+
+Samler develop som ny hovedversjon: Topografisk Norge, adaptive parkpunkter, egne kartfarger og fyllgrader, korrigert overlappsblanding, oppstartsutsnitt rundt posisjon og Kyststien Vestfold/Telemark. GPS-/kompass- og parkfunksjonene beholdes.
+
+## Versjon 0.12.7 – 2026-11-27 (develop)
+
+Justerbar fyllgrad for parkflater, valgte parker og overlapp under Kartfarger. Overlapp tegnes uten underliggende parkfyll, slik at blandingen er uavhengig av rekkefølge og valg, også langs Kyststien. Strekene og GPS-grensene beholdes.
+
+## Versjon 0.12.6 – 2026-11-27 (develop)
+
+Automatisk overlapp er nå 40 prosent mørkere enn blandingsfargen og har 50 prosent fyll for tydeligere skille fra parkflatene.
+
+## Versjon 0.12.5 – 2026-11-27 (develop)
+
+Automatisk fargeblanding i overlapp er standard. Parkenes statusfarger blandes og mørknes; områder med tre eller flere parker får med alle. Fast overlappsfarge kan fortsatt velges under Kartfarger.
+
+## Versjon 0.12.4 – 2026-11-27 (develop)
+
+Kartfarger i Innstillinger lar deg velge farge for vanlig/ukjent, null aktiveringer, egne aktiveringer, GPS-innenfor og overlapp. Fargene gjelder punkter, stier, geometri og tegnforklaring. Lagres i nettleseren med knapp for standardfarger.
+
+## Versjon 0.12.3 – 2026-11-27 (develop)
+
+Oransje markerer parker med 0 registrerte aktiveringer i POTA, på punkter og geometri. GPS-grønn og egne aktiveringer i gult har prioritet. Lilla beholdes for overlapp. Ukjente/ugyldige tall er ikke null.
+
+## Versjon 0.12.2 – 2026-11-27 (develop)
+
+Små parkgeometrier erstattes automatisk med parkpunkt ved utzooming (under 20 px), og kommer tilbake over 24 px. GPS og overlapp bruker fortsatt faktiske grenser.
+
+## Versjon 0.12.1 – 2026-11-14 (develop)
+
+Nytt bakgrunnskart: «Topografisk Norge» fra Kartverket, med kildekreditering. Eksisterende kartvalg og standardvalg beholdes. Stabil main er fortsatt 0.12.0.
 
 ## Versjon 0.12.0 – 2026-10-13
 

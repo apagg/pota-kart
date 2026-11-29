@@ -1,6 +1,6 @@
 # POTA-kart – prosjektkunnskap
 
-Sist gjennomgått: 2026-10-13. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
+Sist gjennomgått: 2026-11-29. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
 
 ## Start en ny arbeidsøkt
 1. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
@@ -13,18 +13,18 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
-- Hovedversjon: 0.12.0 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Sist dokumentert appversjon: **0.12.0** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Hovedversjon etter godkjent publisering: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
+- Godkjent hovedversjon under publisering: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
-- Norge og Sverige støttes. Alle tilgjengelige verifiserte parkgeometrier vises; parker uten verifisert geometri beholdes som punkt.
+- Norge og Sverige støttes. Geometri er standard: verifiserte parkgeometrier vises når de er store nok på skjermen; små geometrier og parker uten geometri vises som punkt. Kartinnstillinger kan bytte til Bare punkter for alle parker; GPS følger fortsatt tilgjengelig geometri.
 - Flervalg er på ved oppstart. Parkvalg skal ikke gi automatisk zoom; nytt klikk på valgt park åpner informasjon igjen.
 - Musepekerinformasjon på geometri og punkt; overlapp skal vise alle berørte parker (også flere enn to), med mobilvalg ved overlappende trykk.
 - Stier: **61 m total korridorbredde** (30,5 m på hver side). Blå som grunnfarge; stier og parker blir grønne når GPS-posisjonen er innenfor. Valg gjør ikke symbolene større; valgt parkpunkt kan markeres mørkere.
 - GPS: av → på og følg; dra kartet → GPS fortsatt på, men følging pauses; trykk igjen → følg; trykk mens følging er aktiv → av.
 - Mobil: kompakt parkboks, aktiveringstall og `pota.app`-lenke. Håndtaket åpner/lukker parkdetaljer og valgtlisten; egne «Legg til/Fjern» og «Vis detaljer/Vis mindre»-knapper er fjernet etter avtale 2026-10-11. Ingen separat GPS-informasjonsboks eller egen varselboks om manglende geometri.
-- Bakgrunnskart: OpenStreetMap, Esri og satellitt.
+- Bakgrunnskart: OpenStreetMap, Esri og satellitt; develop har også Topografisk Norge fra Kartverket.
 - Lokal serverport i bruk skal gi tydelig feilmelding, ikke automatisk bytte port.
 - **Kyststien Østfold, godkjent 2026-10-11:** Hovedkartet erstatter NO-2542 med Østfold/Hvaler fra Oslofjorden.com. 109 gangruter + 13 sykkelruter = 122 ruter, hvorav 31 Hvaler. Brukeren godkjente gangrutetesten og bestilte sykkelrutene 2026-10-11; ferger utelates. Gamle GIS-/Hvaler-segmenter blandes ikke inn. Andre stier og 61 m korridor bevares. Brukeren godkjente den utvidede testen og bestilte sammenslåing 2026-10-11. Bredere redesign er fortsatt utsatt.
 
@@ -33,7 +33,7 @@ Statisk webapp med Leaflet, Turf og polygon-clipping; ingen egen appserver. `app
 
 | Område | Viktige filer |
 | --- | --- |
-| Grensesnitt og oppstart | `index.html`, `styles.css`, `app.js`, `pota-startup.js`, `desktop-ui.js`, `mobile-ui.js`, `mobile-ui.css` |
+| Grensesnitt og oppstart | `index.html`, `styles.css`, `app.js`, `pota-startup.js`, `desktop-ui.js`, `mobile-ui.js`, `mobile-ui.css`, `map-colors.js` |
 | Kart og GPS | `map-setup.js`, `map-layers.js`, `gps-controller.js` |
 | Parker og register | `norway-park-registry.js`, `sweden-park-registry.js`, `sweden-heritage-registry.js`, `pota-park-loader.js` |
 | Parkvalg og informasjon | `park-selection-state.js`, `park-selection-controller.js`, `park-info-ui.js`, `park-diagnostics.js`, `pota-activation.js` |
@@ -181,3 +181,125 @@ Versjon 0.12.0 er publisert og verifisert: kode `d8ef89bd7a546eeef029d17e553e160
 - Vestfold/Telemark er foreløpig en kildeundersøkelse bestilt etter oppsettet, ikke en bestilling om å importere nye ruter eller omarbeide hele stisystemet.
 
 Develop er etablert fra oppsett `74573aa3018b1494e75fab1e8f52fe1034652ac1`; første appkontroll `809ed67f3766a8b9c852620bf72d3e855d8b847c`, Verify `38369752436` og Pages `38369999678` fullførte med success. Main-infrastrukturkontroll `38369531888` består. Live hovedapp er fortsatt stabil 0.12.0; testkart: https://apagg.github.io/pota-kart/test/develop/.
+
+## Undersøkelse: Kyststiene i Vestfold og Kyststien i Telemark (2026-10-13)
+**Konklusjon ved undersøkelsen:** Samme tekniske løsning som Østfold er mulig. Brukeren bestilte senere samme dag import inkludert sykkelruter; se den implementerte develop-testimporten nedenfor.
+
+| Område | POTA | KML-mappe | Blå gangruter | Turkise turforslag | Sykkel | Utelates | Kandidater |
+| --- | --- | --- | ---: | ---: | ---: | --- | ---: |
+| Vestfold | NO-2590 | turer_vestfold | 108 | 79 | 10 | 2 ferger | 197 |
+| Telemark | NO-2641 | turer_telemark | 19 | 4 | 3 | 1 ferge + 1 rute merket Stengt | 26 |
+
+- Kartets JavaScript peker fortsatt på https://www.oslofjorden.com/geodata/turer_oslofjorden_plain82.kml. Hentet på nytt 2026-10-13; SHA256 `cdfb490ce5a4b9b79de9d92b2d5402ccef9a8d9531c247ed80a69cce849775c6`, samme filinnhold som Østfold-snapshotet. 199 Vestfold-linjer / 14 750 koordinater og 28 Telemark-linjer / 3 165 koordinater. Alle kontrollerte linjer har minst to gyldige, finite lon/lat-koordinater.
+- Vestfold har foldere for Stokke, Tønsberg, Horten, Svelvik, Sande, Sandefjord, Re, Holmestrand (kildens stavemåte holmesrand), Larvik og Færder. Dette er historisk organisering, ikke en automatisk godkjent POTA-avgrensning. Særlig Svelvik-ruten og turforslag uten tydelig kyststi må vurderes mot parkens egen kilde.
+- Telemark har Kragerø (8 kandidater), Bamble (10 kandidater etter Stengt utelates) og Porsgrunn (8 kandidater). POTA-notatet sier tre deler; dette er forenelig med kommunegruppene, men dokumenterer ikke alene nøyaktig POTA-avgrensning. Red Stengt har 19 koordinater; ingen eksakt like koordinater ble funnet i de andre Telemark-linjene, men geografisk overlapp/omkjøring er ikke fullstendig verifisert.
+- POTA-listen i repositoryet: NO-2590 peker til https://www.visitvestfold.com/no/artikler/KyststieneiVestfold og ber om kontroll av nøyaktige steder; NO-2641 peker til https://www.oslofjorden.com/kyststi/kyststi_telemark.html. Begge mangler lagret verifisert atlasgeometri (No verified source ID), så de vises i dag som punkter.
+- Andre primærkilder: https://www.oslofjorden.com/kyststi/kyststi_vestfold.html; https://www.oslofjorden.com/kyststi/forklaring_turkart.html; https://www.telemarkfylke.no/no/meny/tjenester/idrett-friluftsliv/pa-tur-i-vestfold-og-telemark/kyststi/. Forklaringen sier blått også omfatter andre merkede turer, grønt også rene sykkelturer og turkis turforslag. Kommune-/fylkestekster erstatter ikke POTA-avgrensning.
+- Anbefalt utvikling etter avtale: generaliser Oslofjorden-importen til navngitt kildemappe og POTA-ref, med separate snapshots/metadata per ref. Bruk samme gang-/tur-/sykkelfilter som Østfold, med ferger og røde/stengte ruter utelatt. Bevar Østfolds 122 ruter uendret.
+- Runtime må generaliseres fra NO-2542 til et oppslag per POTA-ref. Registrer nye records, oversiktsgeometri og bbox før atlaset blir klart, siden NO-2590/NO-2641 mangler index/shard i dag. Det eksisterende kyststinavn-oppslaget støtter allerede kyststinavn, og korridor-/GPS-/overlappsmotoren bruker 61 m. Verifiser at punktmarkørene forsvinner når geometri finnes, og at 100 m punktregelen ikke brukes på de nye stiene.
+- Bevar blå/gul/grønn stil, GPS/kompass, 61 m korridor og overlapp. Test zoom ut/inn, gjentatte parkvalg, aktiveringsfarger, faktisk GPS-grense og PC/mobil før testpublisering. Arbeid bare i develop; neste hovedversjon krever brukerens godkjenning.
+- Bruksvilkårsnotatet for Oslofjorden-data følger også eventuell ny import. Brukeren har allerede vurdert ikke-kommersiell bruk; annen/bredere/kommersiell bruk må avklares med kildeeieren som tidligere dokumentert.
+
+## Bestilt testimport Vestfold/Telemark (2026-10-13)
+Brukeren godkjente import av rutene inkludert sykkelruter i develop.
+NO-2590: 197 segmenter (10 sykkel), NO-2641: 26 (3 sykkel).
+Hele kildefolderen beholdes, inkludert historisk Vestfold-gruppering/Svelvik;
+ferger, stengte og ukjente kategorier inngår ikke i POTA-geometrien.
+Avgrensningen er kildens, og turforslag er ikke individuelt POTA-verifisert.
+Runtime velger snapshot og memoiserer per referanse; atlaset setter eksakt
+linjeoversikt/bbox før oppstart, også for tidligere punktparker. Alle bruker
+61 m korridor og eksisterende GPS-/overlapps-/aktiveringsfarger. Østfold bevares.
+Ny versjon/main-sammenslåing avventer brukertest og uttrykkelig godkjenning.
+
+## Visning som punkter eller geometri (bestilt 2026-10-13)
+Kartinnstillinger har ett delt visningsvalg på PC/mobil: Geometri (standard)
+eller Bare punkter. Valget lagres lokalt som `pota-park-display` og overlever
+ny innlasting og bytte av skjermbredde. Punktmodus viser katalogmarkører for
+alle parker i valgt land og skjuler atlas, valgte geometrier og overlappsflater.
+Parkvalg, informasjon, flervalg og blå/gul/grønn markering beholdes. Kartklikk
+skal ikke treffe skjult geometri. Geometri/data beholdes uavhengig av visningen;
+GPS følger fortsatt ekte grenser eller 61 m stikorridor, og bruker 100 m bare
+for parker uten geometri. Bare develop er endret; main/ny versjon avventer avtale.
+Brukeren godkjente Vestfold-/Telemark-rutene visuelt med «ser bra ut» før dette.
+
+## Oppstartsutsnitt (bestilt 2026-10-13)
+Kartet starter med et utsnitt rundt brukerens tilgjengelige posisjon, omtrent
+30 km radius (60 km diameter tilpasset kartets bredde/høyde). Fredrikstad
+(59.2181, 10.9298) vises umiddelbart som reserve. Ett getCurrentPosition-oppslag
+etter responsivt UI er klart bruker timeout 8 s og maks 60 s gammel posisjon;
+manglende støtte, avslag, feil, ugyldig posisjon eller uteblitt svar beholder
+Fredrikstad. Egen grense 10 s ignorerer svært sene svar. Oppstart aktiverer ikke
+GPS-watch, kompass eller følging. Kartbruk/parkvalg før svaret hindrer sen
+automatisk sentrering. GPS-knappen beholder avtalt av/på/følg-funksjon.
+Bare develop er endret; ingen ny versjon eller main-sammenslåing er bestilt.
+Brukeren godkjente visningsvalget Geometri/Bare punkter med «Bra» før dette.
+
+## Topografisk Norge og versjonering (2026-11-14)
+Brukeren bestilte Kartverkets Topo som ekstra bakgrunnskart i develop. WMTS: https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{matrix}/{y}/{x}.png. Matrix-ID 00–18, 256 px, EPSG:3857; overzoom til 19. Ingen API-nøkkel. Krediteres © Kartverket med lenke. Nettbasert visning følger https://kartverket.no/api-og-data/vilkar-for-bruk; ingen offline-nedlasting innføres. Dagens standard og øvrige kartvalg beholdes.
+Brukeren ber om å øke siste versjonstall ved publisering: denne develop-publiseringen er 0.12.1. Main forblir 0.12.0; sammenslåing krever fortsatt uttrykkelig godkjenning.
+
+## Automatisk punktvisning ved utzooming (2026-11-27)
+Brukeren godkjente at små geometrier vises som parkpunkt i develop 0.12.2.
+Største bredde/høyde av hele parkens offisielle bbox projisert til skjermpiksler
+brukes: under 20 px blir punkt, over 24 px blir geometri igjen. Mellomgrensen
+beholder forrige tilstand. Utstrekningen er stabil ved panorering og ved bytte
+mellom detalj-/oversiktsgeometri; hele kyststiruten teller, ikke linjetykkelsen.
+Valgte parker følger samme visning, og katalogpunktet gjenbrukes med eksisterende
+klikk, info og blå/gul/grønn status. Ingen automatisk zoom ved punktvalg.
+Bare punkter beholdes. Landfilter, GPS med faktiske grenser/61 m korridor og
+100 m bare ved manglende geometri beholdes. Overlapp beregnes fortsatt fra
+geometrien; flater som involverer parker vist som punkt skjules, men resultatene
+beholdes. Skjult geometri deltar ikke i kartklikk eller hovervalg.
+Siste versjonstall økes ved testpublisering. Main beholder 0.12.0.
+
+## Oransje for null aktiveringer (2026-11-27)
+Brukeren godkjente oransje for parker med 0 registrerte POTA-aktiveringer.
+Fargeprioritet: grønn GPS → gul egne kallesignaler → oransje bekreftet 0 → blå
+øvrige/ukjente. Normal oransje #f97316, valgt #c2410c. Lilla beholdes for overlapp.
+POTA-listenes validerte aktiveringstall gir startvisning; fersk parkstatistikk
+ved åpning overstyrer katalogtallet og maler om punkter/atlas/valgt geometri.
+Null, manglende, tomme, boolske, negative og ugyldige tall er ikke 0. Feilede oppslag
+beholder siste bekreftede tall; feil skaper aldri et nullresultat. Ingen full
+historikkskanning eller nye masseoppslag. Eksisterende 5 min statistikkcache og
+60 s feilcache beholdes. Fargene gjelder også adaptive punkter og stisymboler.
+Develop publiseres som 0.12.3; main forblir 0.12.0 til uttrykkelig godkjenning.
+Brukeren godkjente automatisk punktvisning i 0.12.2 med «Det ble meget bra».
+
+## Valgbare kartfarger (2026-11-27)
+Brukeren syntes oransje var for lik gul og godkjente «Kartfarger» i Innstillinger:
+vanlig/ukjent, 0 aktiveringer, egne aktiveringer, innenfor med GPS og overlapp.
+Én delt kontroll på PC/mobil, øyeblikkelig oppdatering av punkter/stier/geometri
+og tegnforklaring, nettleserlagring `pota-map-colors-v1` med validerte #RRGGBB og
+«Tilbakestill standardfarger». Dagens farger er standard; valgt park får mørkere
+nyanse, GPS-fargen beholdes lik ved valg. Overlappens kant får mørkere nyanse.
+Prioritet og opasitet, geometri, GPS-grenser, 61 m korridor, aktiveringstall og
+20/24 px punktvisning er uendret. Fargeendring maler om eksisterende lag uten
+nye geometri-/overlappsberegninger. Brukstekster beskriver status, ikke fast
+fargenavn. Develop publiseres som 0.12.4; main forblir stabil 0.12.0.
+
+## Fargeblanding i overlapp (2026-11-27)
+Brukeren godkjente Automatisk blanding (standard) / Fast farge under Kartfarger.
+Automatisk visning blander statusfargene med lik RGB-vekt per unik park, mørkner
+40 prosent og bruker mørkere kant / 50 prosent fyll (økt etter brukertest av 0.12.5). Samme farge gir mørkere
+nyanse; ved GPS-innenfor alle brukes den valgte GPS-fargen som grunnlag.
+Vanlig parkvalg endrer ikke selve blandingsgrunnlaget. Ferske globale tall,
+egen aktivering, GPS og palettendringer maler om eksisterende overlappsflater.
+Workerens synlige parvise snitt deles i disjunkte visningsområder med alle berørte
+referanser, slik at tre-/flerveis overlapp også får riktig blanding. Parker som vises som punkt inngår ikke i fargeoppdelingen; deres parvise
+snitt beholdes skjult som før. Parvise geometrier beholdes i cache; siste oppdeling gjenbrukes. Andre parker klippes
+først til det aktuelle snittets utsnitt. Ved numeriske feil prøves avrunding
+av kun visningsområder (8, deretter 6 desimaler); kilde-/GPS-geometri røres ikke. Geometriske parkgrenser,
+hull, GPS-/61 m-regler og 20/24 px punktvisning bevares.
+Modus lagres i samme validerte nettleserpreferanse som fargene. Gamle innstillinger
+bevarer fargene og får automatisk blanding. Tilbakestilling velger standardfarger
+og automatisk blanding. Fastfargens felt er deaktivert i automatisk modus;
+tegnforklaringen viser en fargeblanding. Develop 0.12.6, main fortsatt 0.12.0.
+Brukeren godkjente fargevalg i 0.12.4 med «det fungerte bra».
+
+
+## Fyllgrad og lagvis blanding (2026-11-27)
+Brukeren godkjente tre kontroller under Kartfarger: parkflater (25 %), valgte parker (40 %) og overlapp (50 %), 0–100 %, med prosentvisning, direkte ommaling og nettleserlagring/tilbakestilling. Det ene overlappsnivået gjelder begge fargemoduser. Kyststiens korridor følger park-/valgtfyll. Underliggende park-/korridorfyll klippes bort i synlige overlappssoner; kantstreker og senterlinjer beholdes. Valgt geometri tegner fyll én gang. Canvas-klipping er kun visuell; kildegeometri, hull, GPS, 61 m korridor og treffområder endres ikke. Kontrollområde NO-2542 / NO-0862. Main er fortsatt 0.12.0.
+
+
+## Godkjent hovedversjon og Android-prototype (2026-11-29)
+Brukeren godkjente nåværende develop til main med nytt nummer, 0.12.8. Grønn fullkontroll kreves før sammenslåing og etterpå. Siste POTA-/kulturminnedata og publiserte testkopier fra main bevares. Deretter er en privat Android-prototype godkjent i develop for bakgrunns-GPS og batteritest før hele kartet integreres. Native posisjonstjeneste skal lagre spor lokalt, kun under 10 km/t, med brudd ved pauser/høy fart og GPX-eksport. Telefonens reelle bakgrunns-/batteritest krever brukertest. Android-arbeidet skal ikke følge med denne webutgivelsen.

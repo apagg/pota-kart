@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
    watchPosition(success,error,options){const id=state.next++;state.watches.set(id,{success,error,options});return id},
    clearWatch(id){state.cleared.push(id)},
-   getCurrentPosition(){state.oneShotCalls++;throw Error('Expected continuous GPS')}
+   getCurrentPosition(success,error){state.oneShotCalls++;error({code:1,message:'Denied for deterministic startup'})}
   }});
  });
  // Deterministic POTA responses verify zero, caching, failures and stale replies.
@@ -32,7 +32,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert.equal(await page.locator('.info-more > summary').innerText(),'Hjelp og teknisk informasjon');
  assert.equal(await page.locator('.leaflet-top.leaflet-right #locateBtn').count(),1);assert.equal(await page.locator('.leaflet-top.leaflet-right .leaflet-control-zoom').count(),1);
  await page.click('#hidePanel');assert.equal(await page.locator('#locateBtn').isVisible(),true);await page.click('#showPanel');
- await page.locator('#desktopSettings > summary').click();await page.selectOption('#baseMapSelect','satellite');assert.equal(await page.evaluate(()=>activeBase===baseLayers.satellite),true);
+ await page.locator('#desktopSettings > summary').click();await page.selectOption('#baseMapSelect','topo');assert.equal(await page.evaluate(()=>activeBase===baseLayers.topo),true);assert.equal(await page.evaluate(()=>localStorage.getItem('potaBaseMap')),'topo');await page.selectOption('#baseMapSelect','satellite');assert.equal(await page.evaluate(()=>activeBase===baseLayers.satellite),true);
  await page.selectOption('#baseMapSelect','osm');await page.uncheck('#multiMode');await page.check('#multiMode');await page.locator('#desktopSettings > summary').click();
  await page.fill('#q','NO-NO-SUCH-PARK');await page.click('#search');await page.locator('#desktopNotice').waitFor({state:'visible'});assert.match(await page.locator('#desktopNotice').innerText(),/Fant ikke/);
  await page.evaluate(()=>{st.textContent='Kartet viser lagret geometri';});await page.waitForFunction(()=>document.getElementById('desktopNotice').hidden);await page.fill('#q','');
@@ -40,18 +40,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 
  for(const width of [701,1024,1600]){await page.setViewportSize({width,height:900});await page.waitForFunction(w=>map.getSize().x===w-350,width);assert.equal((await layout()).panel,350);assert.equal((await layout()).size,width-350);}
  await page.setViewportSize({width:1280,height:900});
- console.log('Atlas initialized');const counts=await page.evaluate(()=>({geometry:geometryAtlas.byRef.size,points:layers.pts.getLayers().length,parks:pota.length}));assert(counts.geometry>5000,JSON.stringify(counts));assert.equal(counts.geometry+counts.points,counts.parks);
+ const topoConfig=await page.evaluate(()=>{setBaseMap('topo');const result={low:baseLayers.topo.getTileUrl({x:1,y:2,z:3}),native:baseLayers.topo.options.maxNativeZoom,credit:baseLayers.topo.options.attribution};setBaseMap('osm');return result});assert.match(topoConfig.low,/webmercator\/\d{2}\/2\/1\.png$/);assert.equal(topoConfig.native,18);assert.match(topoConfig.credit,/Kartverket/);
+ console.log('Atlas initialized');const counts=await page.evaluate(()=>({geometry:[...geometryAtlas.layers.values()].filter(l=>map.hasLayer(l)).length,available:geometryAtlas.byRef.size,points:layers.pts.getLayers().length,parks:pota.length}));assert(counts.available>5000,JSON.stringify(counts));assert.equal(counts.geometry+counts.points,counts.parks);
  console.log('Restored Swedish national parks');
  const restored={'SE-0006':'2001223','SE-0011':'2000934','SE-0016':'2014914','SE-0021':'2001214','SE-0026':'2049265','SE-0028':'2001828','SE-0030':'2001830'};
  for(const [ref,id] of Object.entries(restored)){
-  const info=await page.evaluate(async ref=>{const meta=atlasMeta(ref),record=await atlasRecord(ref);return {id:String(record?.id),type:record?.officialType,visible:map.hasLayer(geometryAtlas.layers.get(ref)),hasGeometry:atlasHasGeometry(ref),marker:potaMarkers.some(x=>x.reference===ref&&layers.pts.hasLayer(x.marker))}},ref);
-  assert.equal(info.id,id,ref);assert.equal(info.type,'Nationalpark',ref);assert(info.visible&&info.hasGeometry,ref);assert.equal(info.marker,false,ref);
+  const info=await page.evaluate(async ref=>{const meta=atlasMeta(ref),record=await atlasRecord(ref);return {id:String(record?.id),type:record?.officialType,visible:map.hasLayer(geometryAtlas.layers.get(ref)),pointMode:!parkGeometryVisible(ref),hasGeometry:atlasHasGeometry(ref),marker:potaMarkers.some(x=>x.reference===ref&&layers.pts.hasLayer(x.marker))}},ref);
+  assert.equal(info.id,id,ref);assert.equal(info.type,'Nationalpark',ref);assert(info.hasGeometry,ref);assert.equal(info.visible,!info.pointMode,ref);assert.equal(info.marker,info.pointMode,ref);
  }
  console.log('Restored same-name Swedish reserves');
  const restoredReserves={"SE-0044":{"id":"2000143","type":"Naturreservat","name":"Häringe-Hammersta Nature Reserve"},"SE-0075":{"id":"2001963","type":"Naturreservat","name":"Äskhult Nature Reserve"},"SE-0083":{"id":"2052884","type":"Naturreservat","name":"Härskogen Nature Reserve"},"SE-0092":{"id":"2002023","type":"Naturreservat","name":"Vesslunda Nature Reserve"},"SE-0104":{"id":"2000038","type":"Naturreservat","name":"Halen Nature Reserve"},"SE-0122":{"id":"2001391","type":"Naturreservat","name":"Ulriksdal Nature Reserve"},"SE-0220":{"id":"2002310","type":"Naturreservat","name":"Taberg Nature Reserve"},"SE-0278":{"id":"2001390","type":"Naturreservat","name":"Bornsjön Nature Reserve"},"SE-0280":{"id":"2000788","type":"Naturreservat","name":"Hålta Nature Reserve"},"SE-0330":{"id":"2001231","type":"Naturreservat","name":"Lysegården Nature Reserve"},"SE-0334":{"id":"2032589","type":"Naturreservat","name":"Marstrand Nature Reserve"},"SE-0468":{"id":"2000791","type":"Naturreservat","name":"Tofta Nature Reserve"},"SE-1023":{"id":"2012976","type":"Naturreservat","name":"Tyllinge Nature Reserve"},"SE-1235":{"id":"2002683","type":"Naturreservat","name":"Arontorp Nature Reserve"},"SE-1428":{"id":"2000529","type":"Naturreservat","name":"Hullsjön Nature Reserve"},"SE-1458":{"id":"2001110","type":"Naturreservat","name":"Tyresta Nature Reserve"},"SE-1460":{"id":"2047798","type":"Naturreservat","name":"Klövberget Nature Reserve"},"SE-1733":{"id":"2001867","type":"Naturreservat","name":"Herrfallet Nature Reserve"},"SE-1801":{"id":"2000696","type":"Naturreservat","name":"Norrfällsviken Nature Reserve"},"SE-2050":{"id":"2000416","type":"Naturreservat","name":"Torpanäset Nature Reserve"},"SE-2153":{"id":"2005013","type":"Kulturreservat","name":"Äskhult National Heritage Area"},"SE-2214":{"id":"2000413","type":"Naturreservat","name":"Gullbringa Nature Reserve"},"SE-1319":{"id":"2043731","type":"Naturreservat","name":"Fyledalen Nature Reserve"},"SE-1783":{"id":"2001300","type":"Naturreservat","name":"Ridö-Sundbyholmsarkipelagen Nature Reserve"},"SE-2032":{"id":"2001952","type":"Naturvårdsområde","name":"Hökensås Protected Landscape"},"SE-2033":{"id":"2002586","type":"Naturvårdsområde","name":"Hökensås Protected Landscape"}};
  for(const [ref,expected] of Object.entries(restoredReserves)){
-  const info=await page.evaluate(async ref=>{const record=await atlasRecord(ref);return {id:String(record?.id),type:record?.officialType,visible:map.hasLayer(geometryAtlas.layers.get(ref)),geometry:atlasHasGeometry(ref),marker:potaMarkers.some(x=>x.reference===ref&&layers.pts.hasLayer(x.marker))}},ref);
-  assert.equal(info.id,expected.id,ref);assert.equal(info.type,expected.type,ref);assert(info.visible&&info.geometry,ref);assert.equal(info.marker,false,ref);
+  const info=await page.evaluate(async ref=>{const record=await atlasRecord(ref);return {id:String(record?.id),type:record?.officialType,visible:map.hasLayer(geometryAtlas.layers.get(ref)),pointMode:!parkGeometryVisible(ref),geometry:atlasHasGeometry(ref),marker:potaMarkers.some(x=>x.reference===ref&&layers.pts.hasLayer(x.marker))}},ref);
+  assert.equal(info.id,expected.id,ref);assert.equal(info.type,expected.type,ref);assert(info.geometry,ref);assert.equal(info.visible,!info.pointMode,ref);assert.equal(info.marker,info.pointMode,ref);
  }
  console.log('SE-2071 separate exterior rings');
  const ramsvik=await page.evaluate(async()=>{
@@ -145,7 +146,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert.equal(await page.locator('#selectedBox .head b').innerText(),'Valgte parker (2)');
  await page.locator('#selectedList .selected-park-open[data-reference="NO-3198"]').click();
  console.log('Kyststien');await page.fill('#q','NO-2542');await page.click('#search');await page.waitForFunction(()=>selectedParks.has('NO-2542'),null,{timeout:60000});
- assert.equal(await page.evaluate(()=>{const styles=[];const walk=x=>{if(x.eachLayer)x.eachLayer(walk);else{const type=x.toGeoJSON().geometry.type;styles.push(type==='Polygon'||type==='MultiPolygon'?x.options.weight===1&&x.options.fillOpacity===.28:x.options.weight===2&&x.options.opacity===.95)}};walk(selectedParks.get('NO-2542').geo);return styles.length>0&&styles.every(Boolean)}),true,'Kyststien line and corridor appearance stay unchanged');
+ assert.equal(await page.evaluate(()=>{const styles=[];const walk=x=>{if(x.eachLayer)x.eachLayer(walk);else{const type=x.toGeoJSON().geometry.type;styles.push(type==='Polygon'||type==='MultiPolygon'?x.options.weight===1&&x.options.fillOpacity===parkColors.opacity('selected'):x.options.weight===2&&x.options.opacity===.95)}};walk(selectedParks.get('NO-2542').geo);return styles.length>0&&styles.every(Boolean)}),true,'Kyststien keeps line styling and the corridor follows selected fill');
  assert.equal(await page.evaluate(()=>TRAIL_CORRIDOR_WIDTH_M),61);assert(await page.evaluate(()=>trailCorridorPolygonsFromLayer(selectedParks.get('NO-2542').geo).length)>0);
  assert.equal(await page.evaluate(()=>{const colors=[];const visit=x=>{if(x.eachLayer)x.eachLayer(visit);else if(x.options.color)colors.push(x.options.color)};visit(selectedParks.get('NO-2542').geo);return colors.every(c=>c==='#1d4ed8')}),true);
  await page.click('#clearSelected');assert.equal(await page.evaluate(()=>selectedParks.size),0);assert.equal(await page.locator('#linkbox').isVisible(),false);assert.equal(await page.locator('#selectedBox').isVisible(),false);assert(await page.evaluate(()=>geometryAtlas.layers.get('NO-2542')&&map.hasLayer(geometryAtlas.layers.get('NO-2542'))));
@@ -154,8 +155,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await page.waitForFunction(()=>document.querySelector('#linkbox [data-pota-activation-count]')?.textContent==='ikke tilgjengelig');
  const reserveLink=page.locator('#linkbox a');assert.equal(await reserveLink.getAttribute('href'),'https://pota.app/#/park/'+missing);
  await page.evaluate(ref=>{selectedParks.get(ref).marker.openTooltip()},missing);assert.equal(await page.locator('.pota-point-tooltip:visible').count()>0,true,'desktop keeps point labels');
- console.log('Mobile controls');await page.setViewportSize({width:390,height:844});await page.waitForTimeout(800);assert.equal(await page.locator('#desktopSettings').isVisible(),false);assert.equal(await page.locator('.desktop-map-controls').count(),0);assert.equal(await page.locator('#gpsControlHome #locateBtn').count(),1);assert.equal(await page.locator('.mobile-nav').count(),0);assert.match(await page.locator('.mobile-brand').innerText(),/POTA Kart 0\.12\.0$/);
- await page.getByRole('button',{name:'Innstillinger',exact:true}).click();assert.equal(await page.locator('#baseMapSelect').isVisible(),false);await page.click('#mobileLayers');await page.selectOption('#baseMapSelect','satellite');assert.equal(await page.evaluate(()=>activeBase===baseLayers.satellite),true);
+ console.log('Mobile controls');await page.setViewportSize({width:390,height:844});await page.waitForTimeout(800);assert.equal(await page.locator('#desktopSettings').isVisible(),false);assert.equal(await page.locator('.desktop-map-controls').count(),0);assert.equal(await page.locator('#gpsControlHome #locateBtn').count(),1);assert.equal(await page.locator('.mobile-nav').count(),0);assert.match(await page.locator('.mobile-brand').innerText(),/POTA Kart 0\.12\.8$/);
+ await page.getByRole('button',{name:'Innstillinger',exact:true}).click();assert.equal(await page.locator('#baseMapSelect').isVisible(),false);await page.click('#mobileSheetClose');await page.click('#mobileLayers');await page.selectOption('#baseMapSelect','topo');assert.equal(await page.evaluate(()=>activeBase===baseLayers.topo),true);assert.equal(await page.evaluate(()=>localStorage.getItem('potaBaseMap')),'topo');await page.selectOption('#baseMapSelect','satellite');assert.equal(await page.evaluate(()=>activeBase===baseLayers.satellite),true);
  await page.click('#mobileSheetClose');await page.screenshot({path:'atlas-mobile.png'});
  console.log('Mobile geometry warnings stay inside the expanded sheet; point labels are restored');
  const mobileMissing=await page.evaluate(()=>pota.find(p=>/storelgen/i.test(p.name)&&!atlasHasGeometry(p.reference))?.reference)||missing;
@@ -255,7 +256,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await emitGps(1,60.01,10.01,5);await page.waitForFunction(()=>map.getCenter().distanceTo([60.01,10.01])<10);assert.equal(await page.locator('#mobileNotice').isVisible(),false);
  await page.evaluate(()=>{selectedParks.delete('GPS-FIXTURE');document.dispatchEvent(new CustomEvent('pota:selection'))});assert.match(await page.locator('#gpsStatus').innerText(),/Ikke innenfor/);
  await page.evaluate(()=>testGps.watches.get(1).error({code:1,message:'Denied'}));assert.equal(await gpsButton.getAttribute('aria-pressed'),'false');assert.match(await page.locator('#gpsStatus').innerText(),/Posisjonstilgang er avslått/);assert.equal(await page.locator('#mobileNotice').isVisible(),false);
- assert.deepEqual(await page.evaluate(()=>testGps.cleared),[0,1]);assert.equal(await page.evaluate(()=>testGps.oneShotCalls),0);
+ assert.deepEqual(await page.evaluate(()=>testGps.cleared),[0,1]);assert.equal(await page.evaluate(()=>testGps.oneShotCalls),1);
  // Pausing before the first fix keeps the watch and does not move the map.
  await gpsButton.click();await dragMap();assert.equal(await gpsButton.getAttribute('data-gps-state'),'paused');
  await gpsButton.click();assert.equal(await gpsButton.getAttribute('data-gps-state'),'following');assert.equal(await page.evaluate(()=>testGps.watches.size),3);
@@ -278,7 +279,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   selectedParks.set(refs[0],{p:pota.find(p=>p.reference===refs[0]),link:{},geo:L.geoJSON(square,{style:{color:'#1d4ed8',fillColor:'#1d4ed8'}})});
  },colorRefs);
  const layerColor=ref=>page.evaluate(ref=>{let x=geometryAtlas.layers.get(ref);while(x.eachLayer)x=x.getLayers()[0];return x.options.color},ref);
- for(const ref of colorRefs)assert.equal(await layerColor(ref),'#3388ff');
+ // The selected fixture is inserted directly; its first restyle is asynchronous.
+ for(const ref of colorRefs.slice(1))assert.equal(await layerColor(ref),'#3388ff');
  await page.click('#locateBtn');await emitGps(4,31.005,11.005,5);await page.evaluate(async()=>{await updateGpsParkColors()});
  assert.deepEqual(await page.evaluate(()=>[...gpsInsideRefs].sort()),['NO-COLOR-A','NO-COLOR-B','NO-COLOR-TRAIL']);
  assert.equal(await layerColor(colorRefs[0]),'#15803d');assert.equal(await layerColor(colorRefs[1]),'#15803d');assert.equal(await layerColor(colorRefs[2]),'#3388ff');assert.equal(await layerColor(colorRefs[3]),'#15803d');
@@ -307,6 +309,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const visibleHover=page.locator('.leaflet-tooltip:visible').filter({hasText:'NO-HOVER-A'});
  await moveHover(10.003);await visibleHover.waitFor();assert.match(await visibleHover.innerText(),/NO-HOVER-B/);assert.doesNotMatch(await visibleHover.innerText(),/NO-HOVER-C|NO-HOVER-HOLE/);
  await moveHover(10.007);await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-tooltip')].some(el=>getComputedStyle(el).visibility!=='hidden'&&el.textContent.includes('NO-HOVER-A')&&el.textContent.includes('NO-HOVER-C')));
+ await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-tooltip')].filter(el=>getComputedStyle(el).visibility!=='hidden'&&el.textContent.includes('NO-HOVER-A')).length===1);
  assert.match(await visibleHover.innerText(),/NO-HOVER-B/);assert.doesNotMatch(await visibleHover.innerText(),/NO-HOVER-HOLE/);assert.match(await visibleHover.innerText(),/<b>literal<\/b>/);
  await page.screenshot({path:'atlas-triple-hover.png'});
  await moveHover(10.003);await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-tooltip')].some(el=>getComputedStyle(el).visibility!=='hidden'&&el.textContent.includes('NO-HOVER-A')&&!el.textContent.includes('NO-HOVER-C')));

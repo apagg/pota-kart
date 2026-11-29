@@ -15,9 +15,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await page.route('https://api.pota.app/park/stats/**',route=>route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{activations:17}}));
  await page.goto('http://127.0.0.1:8765');
  await page.waitForFunction(()=>typeof parkActivations!=='undefined'&&geometryAtlas.ready,null,{timeout:120000});
+ // This scenario deliberately verifies history behavior at overview zoom.
+ await page.waitForFunction(()=>startupViewState.settled);
+ await page.evaluate(()=>{map.setZoom(5,{animate:false})});
  assert.equal(profileCalls.length,0);assert.equal(historyCalls.length,0,'No API calls before configuring a callsign');
  // Use a real catalog point without geometry so the visible marker path is exercised.
- const pointRef=await page.evaluate(()=>potaMarkers.find(x=>!atlasHasGeometry(x.reference)&&x.marker.setStyle).reference);
+ const pointRef=await page.evaluate(()=>potaMarkers.find(x=>!atlasHasGeometry(x.reference)&&x.marker.setStyle&&knownPotaActivationCount(x.reference)>0).reference);
  // Check actual 100 m membership and restore GPS state before API queue checks.
  const radiusChecks=await page.evaluate(async ref=>{
   const p=pota.find(x=>x.reference===ref),origin=L.latLng(Number(p.latitude),Number(p.longitude));
@@ -33,7 +36,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  },pointRef);
  assert.deepEqual(radiusChecks,{inside:true,outside:false,noApproximation:false,insideColor:'#15803d',outsideColor:'#3388ff'},'100 m GPS radius applies only to parks without geometry');
  const pointStyle=()=>page.evaluate(ref=>{const m=potaMarkers.find(x=>x.reference===ref).marker;return {color:m.options.color,fill:m.options.fillColor,radius:m.getRadius()};},pointRef);
- assert.deepEqual(await pointStyle(),{color:'#3388ff',fill:'#3388ff',radius:6},'Unactivated points use the same blue as park geometry');
+ assert.deepEqual(await pointStyle(),{color:'#3388ff',fill:'#3388ff',radius:6},'Parks activated by others use blue without a personal match');
  await page.evaluate(async ref=>{await showLink(pota.find(x=>x.reference===ref),false,false);},pointRef);
  await page.waitForFunction(ref=>selectedParks.get(ref)?.marker?.options.color==='#1d4ed8',pointRef);
  assert.equal(await page.evaluate(ref=>selectedParks.get(ref).marker.getRadius(),pointRef),6,'Selection never enlarges point markers');
@@ -66,6 +69,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await page.waitForFunction(()=>document.querySelector('#activationStatus').textContent.includes('1/1'));
  await page.evaluate(()=>{gpsInsideRefs.add('NO-3198');document.dispatchEvent(new CustomEvent('pota:gps'));});
  await page.waitForFunction(()=>{let x=selectedParks.get('NO-3198').geo;while(x.eachLayer)x=x.getLayers()[0];return x.options.color==='#15803d';});
+ await page.evaluate(()=>parkColors.setOverlapMode('fixed'));
  assert.equal(await page.evaluate(()=>gpsOverlapStyle(['NO-3198','SE-0016']).fillColor),'#a855f7','Overlap keeps its purple style');
  await page.evaluate(()=>{gpsInsideRefs.clear();document.dispatchEvent(new CustomEvent('pota:gps'));});
  await page.evaluate(async()=>{await showLink(pota.find(x=>x.reference==='SE-0016'),false,false);});
@@ -79,12 +83,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert(await page.locator('#activationInputError').innerText());assert.equal(await page.locator('#activationCalls .activation-call').count(),2);
  await page.fill('#activationCallInput','');
  await page.screenshot({path:'atlas-activation-desktop.png'});
- const beforeProfiles=profileCalls.length,beforeHistory=historyCalls.length;
+ const beforeProfiles=profileCalls.length,historyBefore=new Map([...new Set(historyCalls)].map(ref=>[ref,historyCalls.filter(x=>x===ref).length]));
  await page.reload();await page.waitForFunction(()=>typeof parkActivations!=='undefined'&&geometryAtlas.ready,null,{timeout:120000});
  assert.equal(await page.locator('#activationCalls .activation-call').count(),2,'Settings persist across reload');
  assert.equal(await page.evaluate(()=>parkActivations.has('SE-0016')),true,'Older cached positive survives reload');
  assert.equal(profileCalls.length,beforeProfiles,'Fresh profiles are reused');
- assert.equal(historyCalls.length,beforeHistory,'Fresh history is reused');
+ for(const [ref,count] of historyBefore)assert.equal(historyCalls.filter(x=>x===ref).length,count,'Fresh history is reused for '+ref);
  await page.setViewportSize({width:390,height:844});await page.click('#mobileSettings');
  assert.equal(await page.locator('#mobileSettingsContent #activationSettings').count(),1);
  assert.equal(await page.locator('#activationSettings').isVisible(),true);

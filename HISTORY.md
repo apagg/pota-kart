@@ -449,3 +449,71 @@ Les `PROJECT.md`, `TODO.md` og denne filen på GitHub. Kontroller gjeldende gren
 ## Refaktorering av parkvalg og oppstart 2026-10-08
 - Fem moduler skilt ut fra app-core.js. Actions 37837436277: completed/success for kodecommit eb87927df0a3bedece0479bffa844bc5575311c2, inkludert geometri/JS og desktop/mobil.
 - Stier er uendret. PR #2 er fortsatt testgren.
+
+## 2026-11-14 – Topografisk Norge, develop 0.12.1
+Kartverkets Topo WMTS lagt til som ekstra kartvalg med kreditering. Brukeren bestilte økning av siste versjonstall ved publisering. Første CI stoppet på Ubuntu 26.04/Playwright-kompatibilitet; workflow låst til Ubuntu 24.04. Nye URL-tester ble tilpasset aktivt Leaflet-lag, versjonsforventning oppdatert og eksisterende GPS-fargefixture gjort uavhengig av første asynkrone restyle. Endelig Verify 43581891141 og Pages 43582107032 fullførte med success. Verifisert kode 3ca8beeeb07f10e425d8a5cc5eaf396c9e4d40f6, preview 7d95131e686ac9f1a83bc6bdb7966c734205c4b0. Live testkart har 0.12.1 og nytt kartvalg; main-root beholdt 0.12.0. Ingen main-sammenslåing. Brukertest av lesbarhet gjenstår.
+
+## 2026-11-27 – Automatisk punktvisning, develop 0.12.2
+Brukeren godkjente erstatning av små geometrier med parkpunkter ved utzooming.
+Implementert terskel 20 px og retur over 24 px fra full bbox i skjermkoordinater,
+inkludert valgte parker og hele utstrekningen til lange stier. Eksisterende
+katalogmarkører, GPS/faktiske grenser/61 m korridor, aktiveringsfarger og
+geometribaserte overlappsresultater bevares. Overlappsflater skjules for parker
+som vises som punkt; skjult geometri er ikke et kart-/hovermål.
+Første kontroll ble erstattet etter flytting av en testmarkør som dekket et
+klikkmål. Den nye testens hjelpeoppslag ble deretter initialisert eksplisitt;
+ingen feil i kart-/GPS-reglene ble avdekket. Endelig kode
+`c72c75108d470cd289be9ba75f96c9f6abd37178`, Verify `45995161658` = completed/success.
+PC-/mobilbilder fra målrettet zoomtest er kontrollert. Previewcommit
+`cd109176e3e2735d28c3e26ecaa3a91155d3d6af`, Pages `45995600261` = completed/success.
+Live testkart viser 0.12.2 og ny kode. Publiseringen endrer bare test/develop;
+main-root beholdt 0.12.0. Brukertest av grense og lesbarhet gjenstår.
+
+## 2026-11-27 – Oransje nullaktiverte parker, develop 0.12.3
+Brukeren godkjente oransje fordi lilla allerede brukes for overlapp. Oransje
+#f97316 (valgt #c2410c) gjelder validerte 0 aktiveringer i POTA-katalog/statistikk.
+Fersk statistikk overstyrer katalogen og maler om punkter, stier og geometri.
+GPS-grønn og gul egen aktivering har prioritet; lilla overlapp beholdes.
+Ukjente/ugyldige tall og feil er ikke null. Siste bekreftede tall beholdes ved
+feil; ingen masseoppslag innføres. Brukeren godkjente også 0.12.2 punktvisning.
+Kode `a5f3d3affef803446d92fc460530abdac31f664f`, Verify `45997673525` = completed/success.
+Ny målrettet test og alle eksisterende PC-/mobil-/GPS-/geometri-/overlapps-/sti-
+og aktiveringstester består. PC-/mobilbildene er visuelt kontrollert.
+Preview `bff885b0f35e3a000a5f2984988bee13c022a2b4` endrer bare test/develop.
+Ordinær POTA-dataoppdatering på main erstattet første Pages-kjøring; siste
+Pages `45998317869` = completed/success. Live testkart viser 0.12.3 og ny
+tegnforklaring. Main-root beholder 0.12.0, uten main-sammenslåing av appkode.
+Brukertest av oransje i forhold til gul og lilla gjenstår.
+
+## 2026-11-27 – Valgbare kartfarger, develop 0.12.4
+Brukeren godkjente Kartfarger i Innstillinger for vanlig/ukjent, 0 aktiveringer,
+egne aktiveringer, GPS-innenfor og overlapp. Ny map-colors.js laster og validerer
+nettleserpreferanser før kartoppstart, kobler fem fargefelt og tilbakestilling,
+og oppdaterer tegnforklaringen. Én delt kontroll på PC/mobil. Kartlag males om
+uten nye geometri-/overlappsberegninger; prioritet og geometri-/GPS-/zoomregler
+beholdes. Valgte parker får mørkere nyanse; GPS-status bruker samme farge.
+Kode `fb486a56926ec4f85248d160ee2e0f253896bfb7`, Verify `46002824633` = completed/success.
+Ny målrettet test og alle tidligere PC-/mobil-/GPS-/geometri-/sti-/aktiverings-
+og zoomtester består. PC-/mobilbilder er visuelt kontrollert.
+Preview `d52a26765e00aa0a3f316d9ab07a985415e4169d` endrer bare test/develop.
+Pages `46003289517` = completed/success. Live testkart viser 0.12.4, Kartfarger
+og riktig revisjon. Main-root beholder 0.12.0. Brukertest av egne farger gjenstår.
+
+
+## Develop 0.12.5 – automatiske overlappsfarger (2026-11-27)
+
+Brukeren bestilte blanding av parkfargene med Fast farge som alternativ. Like farger mørknes 15 %, ulike farger blandes likt per unik synlig park. Motoren deler synlige snitt i områder med eksakt referansesett, også ved tre/fler parker. Skjulte parvise snitt bevares. Farge-/statusendringer gjenbruker geometri; GPS-kildegrenser er uendret. Numeriske problemer i visuell oppdeling prøves på nytt med avrundede kopier.
+
+Kode `4159096d210a9db5b76029d6522220fa1d15fae0` med etterfølgende testrettinger, sist `0356c5b98ea5fedf81e5ab875dddde75165d716f`. Første kontroll stoppet fordi den eksisterende hover-testen traff to tooltips under Leaflets uttoning; testen venter nå på ferdig overgang. Mobilbildet sentreres eksplisitt etter størrelsesbytte; callback returnerer ingen Leaflet-instans. Tidligere feilede/kansellerte kjøringer erstattes av Verify `46011976721` completed/success. Alle PC-/mobil- og regresjonstester består; bilder kontrollert. Preview `56c6b127ced9b89a042f7b1d4fb3f25c292579a3`, Pages `46012527198` completed/success; live revisjon og seks runtime-filer kontrollert. Bare test/develop publisert; stabil main-root 0.12.0 er bevart. Brukertest av 0.12.5 gjenstår.
+
+
+## Develop 0.12.6 – tydeligere overlapp (2026-11-27)
+
+Etter brukertest av 0.12.5 bestilte brukeren 40 prosent mørkere blandingsfarge og 50 prosent fyll (tidligere 15/35). Kun automatisk modus endres. Eksisterende blandings-/status-/GPS-/cachetester forventer de nye fargene og fyllnivået. Kode `5cf27599c5ee2d581cb14b452af3213e494489b1`, Verify `46013988491` completed/success; full PC-/mobil- og regresjonspakke består. Bilder kontrollert. Preview `1b8f0c3dc4041a4c2ecb2c9d6795d96ae2eec21c` endrer bare test/develop, Pages `46014602427` completed/success. Live versjon/revisjon og begge endrede runtime-filer kontrollert. Main-root 0.12.0 beholdes. Brukertest gjenstår.
+
+
+## Develop 0.12.7 – fyllkontroller og korrigert lagvis overlapp (2026-11-27)
+
+Brukeren godkjente tre fyllkontroller og rapporterte NO-2542 / NO-0862. Parkflater, valgte parker og overlapp har hver sin 0–100 %-kontroll, standard 25/40/50 %, med nettleserlagring og tilbakestilling. Kyststiens korridor følger park-/valgtfyll. Underliggende fyll klippes visuelt bort i overlapp; linjer/kantstreker beholdes. Valgt geometri tegner fyll én gang. Canvas-rendering brukes også for valgt geometri. Kildegeometri, klikk/GPS/hull, 61 m korridor og automatisk punktvisning er bevart.
+
+Kode `e16b77a44dc944e99ed5367ecc3282778482a4a7` med testrettinger, sist `78c79489e0482605e5778e7e5f2dd7f2d5e1ecde`. Første kontroll brukte maskekoordinater i transformert Canvas; testen måler nå i utransformerte lagkoordinater og innenfor kantene. Den eldre korridortesten forventet fast 28 % og er tilpasset avtalt valgtfyll. Tidligere feilede kjøringer erstattes av Verify `46030535690` completed/success. Hele regresjonspakken og nye fill-/piksel-/lagringstester består, inkludert faktisk aktivert NO-2542 mot ikke aktivert NO-0862 på PC/mobil. Bilder er kontrollert. Preview `fd6188a036329265d400bcf2431e7f65129624b7` endrer bare test/develop; Pages `46031069935` completed/success. Live versjon/revisjon, kontrollene og fire runtime-filer er verifisert. Main-root beholder 0.12.0. Brukertest gjenstår.
