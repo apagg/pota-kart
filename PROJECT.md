@@ -13,8 +13,8 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
-- Hovedversjon etter godkjent publisering: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Godkjent hovedversjon under publisering: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
+- Stabil hovedversjon: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -303,4 +303,10 @@ Brukeren godkjente tre kontroller under Kartfarger: parkflater (25 %), valgte pa
 
 ## Godkjent hovedversjon og Android-prototype (2026-11-29)
 Brukeren godkjente nåværende develop til main med nytt nummer, 0.12.8. Grønn fullkontroll kreves før sammenslåing og etterpå. Siste POTA-/kulturminnedata og publiserte testkopier fra main bevares. Deretter er en privat Android-prototype godkjent i develop for bakgrunns-GPS og batteritest før hele kartet integreres. Native posisjonstjeneste skal lagre spor lokalt, kun under 10 km/t, med brudd ved pauser/høy fart og GPX-eksport. Telefonens reelle bakgrunns-/batteritest krever brukertest. Android-arbeidet skal ikke følge med denne webutgivelsen.
-Prototypen ligger separat i `android-prototype/` med native Android GPS-tjeneste og lokal CSV-/GPX-lagring. Det er ingen nettverkstillatelse og ingen kartintegrasjon ennå. Arbeidet bygges og testes i egen Android-workflow; emulatorprøven erstatter ikke batteri-/bakgrunnstest på brukerens telefon.
+
+
+Hovedversjon 0.12.8 ble publisert 2026-11-29 etter uttrykkelig godkjenning, PR #7 og grønne develop-/PR-/main-kontroller. Verifikasjon og løpende Android-arbeid dokumenteres i STATUS/TODO.
+
+
+## Android-prototype 0.1.0 – develop (2026-11-29)
+Separat native prøveapp i `android-prototype/`, Android 8.0+, uten nettverkstillatelse eller server. Brukeren starter en foreground location service fra synlig aktivitet. GPS følger fortsatt fart under fartspauser; opptaket lagrer kun under 10 km/t, og bryter segmenter ved pauser/GPS-avbrudd. Nøyaktighetsfilter maks 25 m, alder maks 15 s, opphold over 30 s og minst 3 m mellom lagrede punkter. Spor lagres som CSV i appens private lagringsområde; GPX eksporteres gjennom Androids filvelger. Valgte spor vises uten bakgrunnskart og kan slettes etter bekreftelse. Kartintegrasjon kommer etter GPS-/batteritest. Appen starter ikke automatisk etter tvangsstopp/telefonstart. Prototypens debug-signatur kan endres ved nytt bygg, så eksporter spor før eventuell avinstallering. Bygg og tester går i egen Android-workflow; hovedkartet påvirkes ikke.

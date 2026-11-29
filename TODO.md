@@ -3,24 +3,24 @@
 Sist gjennomgått: 2026-11-29. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
 
 ## Develop: Vestfold og Telemark
-- [ ] Fullfør godkjent hovedversjon 0.12.8 med grønne kontroller og bekreftet live publisering.
+Hovedversjon 0.12.8 er godkjent og publisert 2026-11-29 med grønne kontroller.
 
 ## Videre bruk av Oslofjorden-kyststiruter
 - [ ] Ved annen, bredere eller kommersiell bruk: avklar rettigheter med Oslofjorden.com. Se PROJECT.md og `data/coastal/README.md`. Brukeren har lest vilkårene og godkjent ikke-kommersiell bruk 2026-10-11.
 
 ## Topografisk bakgrunnskart
-- [ ] Brukertest Topografisk Norge på PC/mobil i develop 0.12.1, særlig lesbarhet med parkflater og kyststier.
+Topografisk Norge er inkludert i godkjent hovedversjon 0.12.8.
 
 ## Automatisk punktvisning
 Brukertest av automatisk punktvisning godkjent 2026-11-27.
 
 ## Kartfarger
 - Fargevalg i 0.12.4 er brukertestet og godkjent 2026-11-27.
-- [ ] Brukertest automatisk/faste overlappsfarger i develop 0.12.7 med justerbart fyll og korrigert lagvis blanding, inkludert blandede statuser, tre parker og NO-2542 / NO-0862.
+Kartfarger, fyllkontroller og korrigert overlapp er inkludert i godkjent hovedversjon 0.12.8.
 - Brukeren opplevde oransje som for lik gul i 0.12.3 og bestilte fargevalg i stedet.
 
 ## Neste UI-trinn
-- [ ] Brukertest oppstartsutsnitt rundt posisjon/Fredrikstad på https://apagg.github.io/pota-kart/test/develop/. Kontrollene er grønne.
+Oppstartsutsnitt rundt posisjon/Fredrikstad er inkludert i godkjent hovedversjon 0.12.8.
 - [ ] Avtal markering av allerede valgte parker i overlappslisten som separat neste trinn.
 
 ## Neste oppgaver – avtal prioritet før implementering
@@ -44,5 +44,5 @@ Brukertest av automatisk punktvisning godkjent 2026-11-27.
 Kodeendringer skal committes og testes med endelig grønn GitHub Actions-status, inkludert relevante PC-/mobiltester, før ferdigmelding. Dokumentasjonsendringer alene krever ikke kodetest etter særskilt avtale. Se [PROJECT.md](PROJECT.md).
 
 ## Android-prototype – godkjent 2026-11-29
-- [ ] Bygg og test privat GPS-prototype i develop før kartintegrasjon: start/stopp, bakgrunnstjeneste, under 10 km/t, lokal lagring og GPX.
+Android-prototype 0.1.0 er bygget og testet i develop; APK er klar til fysisk brukertest. Kartintegrasjon avventer denne testen.
 - [ ] Brukertest skjerm av, GPS-kvalitet og batteribruk på faktisk Android-telefon.
