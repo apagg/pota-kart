@@ -35,6 +35,7 @@ public class BackgroundRecordingTest {
             File file=new File(TrackStore.directory(context),TrackingService.currentName);assertTrue(TrackStore.read(file).stream().anyMatch(r->r.segment()==2));
             ByteArrayOutputStream xml=new ByteArrayOutputStream();TrackStore.gpx(file,xml);var factory=DocumentBuilderFactory.newInstance();factory.setNamespaceAware(true);var doc=factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml.toByteArray()));assertEquals(2,doc.getElementsByTagNameNS("http://www.topografix.com/GPX/1/1","trkseg").getLength());
             shell("input keyevent KEYCODE_WAKEUP");shell("wm dismiss-keyguard");
+            shell("am start -n "+context.getPackageName()+"/.MainActivity");Thread.sleep(500);activity.onActivity(a->{a.refreshFiles();a.showSelected();});Thread.sleep(500);shell("screencap -p /sdcard/Download/pota-prototype-test.png");
         }finally{
             context.stopService(new Intent(context,TrackingService.class));lm.removeTestProvider("gps");shell("input keyevent KEYCODE_WAKEUP");
         }

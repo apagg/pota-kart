@@ -36,11 +36,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
             gradle -p android-prototype :app:connectedDebugAndroidTest --stacktrace
-            adb shell input keyevent KEYCODE_WAKEUP
-            adb shell wm dismiss-keyguard
-            adb shell am start -n no.apagg.potatrack/.MainActivity
-            sleep 2
-            adb exec-out screencap -p > android-prototype/screen.png
+            adb pull /sdcard/Download/pota-prototype-test.png android-prototype/screen.png
       - name: Prepare private test APK
         run: |
           cp android-prototype/app/build/outputs/apk/debug/app-debug.apk pota-spor-0.1.0-debug.apk
