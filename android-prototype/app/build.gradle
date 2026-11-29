@@ -1,18 +1,30 @@
 plugins { id 'com.android.application' }
+def potaVersion = rootProject.file('../VERSION').text.trim()
+def potaParts = potaVersion.tokenize('.').collect { it.toInteger() }
 android {
     namespace 'no.apagg.potatrack'
     compileSdk 35
     defaultConfig {
-        applicationId 'no.apagg.potatrack'
+        applicationId 'no.apagg.potakart'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '0.1.0'
+        versionCode potaParts[0] * 1000000 + potaParts[1] * 1000 + potaParts[2]
+        versionName potaVersion
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
+    buildFeatures { buildConfig true }
+    sourceSets { main { assets.srcDir project.layout.buildDirectory.dir('generated/map-assets') } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+tasks.register('prepareMapAssets', Exec) {
+    inputs.files(fileTree(rootProject.projectDir.parentFile) { include '*.js', '*.css', 'index.html', 'manifest.webmanifest', 'VERSION', 'data/**', 'android-prototype/map-overlay.js', 'scripts/prepare-android-assets.py' })
+    outputs.dir layout.buildDirectory.dir('generated/map-assets')
+    workingDir rootProject.projectDir.parentFile
+    commandLine 'python3', 'scripts/prepare-android-assets.py'
+}
+tasks.named('preBuild').configure { dependsOn 'prepareMapAssets' }
 dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test:core:1.6.1'

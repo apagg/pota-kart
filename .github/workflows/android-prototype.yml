@@ -1,8 +1,8 @@
-name: Android GPS prototype
+name: Android POTA Kart
 on:
   push:
     branches: ['develop']
-    paths: ['android-prototype/**', '.github/workflows/android-prototype.yml']
+    paths: ['android-prototype/**', 'scripts/prepare-android-assets.py', 'VERSION', '*.js', '*.css', '*.html', 'data/**', '.github/workflows/android-prototype.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Read shared version
+        run: echo "POTA_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,17 +39,18 @@ jobs:
           script: |
             gradle -p android-prototype :app:connectedDebugAndroidTest --stacktrace
             adb pull /sdcard/Download/pota-prototype-test.png android-prototype/screen.png
+            adb pull /sdcard/Download/pota-map-test.png android-prototype/map-screen.png
       - name: Prepare private test APK
         run: |
-          cp android-prototype/app/build/outputs/apk/debug/app-debug.apk pota-spor-0.1.0-debug.apk
-          sha256sum pota-spor-0.1.0-debug.apk > pota-spor-0.1.0-debug.apk.sha256
+          cp android-prototype/app/build/outputs/apk/debug/app-debug.apk pota-kart-${{ env.POTA_VERSION }}-debug.apk
+          sha256sum pota-kart-${{ env.POTA_VERSION }}-debug.apk > pota-kart-${{ env.POTA_VERSION }}-debug.apk.sha256
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: pota-spor-0.1.0-android
+          name: pota-kart-${{ env.POTA_VERSION }}-android
           path: |
-            pota-spor-0.1.0-debug.apk
-            pota-spor-0.1.0-debug.apk.sha256
+            pota-kart-${{ env.POTA_VERSION }}-debug.apk
+            pota-kart-${{ env.POTA_VERSION }}-debug.apk.sha256
             android-prototype/README.md
       - uses: actions/upload-artifact@v4
         if: always()
@@ -57,3 +60,4 @@ jobs:
             android-prototype/app/build/reports/
             android-prototype/app/build/outputs/androidTest-results/
             android-prototype/screen.png
+            android-prototype/map-screen.png

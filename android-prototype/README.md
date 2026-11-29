@@ -1,32 +1,33 @@
-# POTA Spor – Android-prototype 0.1.0
+# POTA Kart 0.13.0 for Android
 
-Godkjent 2026-11-29 som en separat GPS-/batteritest før hele POTA-kartet integreres. Android 8.0 eller nyere. Nettkartet påvirkes ikke.
+Felles versjonsnummer med webkartet, fra rotfilen `VERSION`. Første Android-versjon med kart, etter den separate GPS-prøven 0.1.0. Hovedkartet på main står på 0.12.8 til ny godkjenning. Android 8.0+ med oppdatert Android System WebView.
 
-## Installering og bruk
+## Installering
 
-Last ned `pota-spor-0.1.0-debug.apk` fra den grønne **Android GPS prototype**-kjøringen under GitHub Actions. Installer på Android og tillat installasjon fra kilden du bruker. Dette er en debug-signert prototype for privat testing, ikke en Google Play-utgivelse. En senere bygging kan ha en annen debug-signatur: behold/eksporter spor før eventuell avinstallering.
+Last ned `pota-kart-0.13.0-debug.apk` fra den grønne **Android POTA Kart**-kjøringen. Dette er en privat test-APK, ikke en Google Play-utgivelse. Appen heter **POTA Kart** og installeres ved siden av **POTA Spor**-prototypen. Gamle prototyperegistreringer beholdes i POTA Spor; de flyttes ikke automatisk til den nye appen. Eksporter dem som GPX fra prototypen ved behov.
 
-1. Åpne POTA Spor og trykk **Start nytt spor**. Tillat nøyaktig posisjon og varsler.
-2. Vent på GPS ute. Status viser fart, antall punkter og batteri ved start/nå.
-3. Gå en tur med skjermen av og prøv å bytte til en annen app. Et varsel viser at opptaket pågår, med Stopp-knapp.
-4. Opptaket registrerer kun under 10 km/t; høyere fart, dårlig GPS, GPS av eller langt opphold bryter segmentet. GPS følges fortsatt under fartspausen for å oppdage lavere fart.
-5. Trykk **Stopp og lagre**, velg et spor og vis formen eller eksporter GPX via Androids filvelger. Pauseavsnitt forbindes ikke med rette linjer.
+APK-en er debug-signert. Nye bygg kan ha en annen debug-signatur, så eksporter spor før eventuell fremtidig avinstallering. Permanent oppdateringssignering avtales før ordinær distribusjon.
 
-Prototypen viser sporets form uten bakgrunnskart. POTA-kartet integreres først etter reell bakgrunns-/batteritest. Androids tvangsstopp, omstart, prosessdrap og batteribegrensninger kan avbryte opptak. Appen starter ikke automatisk ved omstart. Test først på den aktuelle telefonen. Et avbrutt opptak gjenopptas ikke som om det var kontinuerlig.
+## Kart og Spor
 
-## Data og GPS-regler
+- **Kart** er startsiden: samme parker, søk, parkvalg, farger, fyllgrader, bakgrunnskart og innstillinger som webversjonen. Kartkoden, bibliotekene og park-/geometridata følger APK-en. Bakgrunnskart og fersk POTA-statistikk bruker internett; nedlastbare offline bakgrunnskart inngår ikke.
+- **Spor** åpner start/stopp, lagrede spor, forhåndsvisning, sletting og GPX-eksport.
+- **Vis valgt spor på kartet** viser det valgte sporet og tilpasser utsnittet én gang. Valgt lagret spor er lilla; pågående spor er rødt. Pauser tegnes ikke som rette forbindelseslinjer. Vanlige oppdateringer av spor endrer ikke kartutsnittet. Svært lange spor forenkles kun i kartvisningen; originalpunktene beholdes i lokal lagring og GPX.
+- Kartets GPS-knapp viser/følger posisjonen i kartet. **Start nytt spor** aktiverer det separate bakgrunnsopptaket, som fortsetter med skjermen av eller mens Kart er skjult.
+- Innstillinger i Android-kartet lagres i appen og er separate fra nettleserens innstillinger.
 
-- Ingen konto, nettverkstillatelse eller server. CSV-punkter lagres i appens private lagringsområde. Android-sikkerhetskopiering er slått av.
-- Fart må være **strengt under 10 km/t**. Manglende fart beregnes fra påfølgende posisjoner; første punkt uten fart venter på neste måling.
-- Nøyaktighet må være maks 25 m; posisjoner eldre enn 15 s/fremtidige/ugyldige ignoreres. Hopp vurderes også mot avstand/tid og måleusikkerhet.
-- Minst 3 m fra forrige lagrede punkt. Opphold over 30 s lager nytt segment. GPS av lager også brudd.
-- Stopp beholder punktene. Slett krever bekreftelse og er sperret for aktivt spor. Avinstallering sletter lokale spor: eksporter først.
-- GPS ber om oppdateringer hvert 3. sekund. Frekvens og faktisk batteriforbruk må prøves ute. Appen ber ikke om unntak fra batterisparing.
+## GPS og lagring
 
-## Bygg og kontroll
+Trykk **Spor → Start nytt spor** og tillat nøyaktig posisjon og varsler. Et varsel viser at opptaket pågår, med Stopp-knapp. Bare fart **under 10 km/t** lagres. GPS følges fortsatt over grensen for å oppdage lavere fart igjen. Dårlig GPS, GPS av, høy fart og opphold over 30 s bryter segmentet. Maks 25 m oppgitt usikkerhet, maks 15 s gammel posisjon, hoppfilter og minst 3 m mellom lagrede punkter beholdes.
 
-JDK 17, Gradle 8.11.1, Android SDK/Build Tools 35, AGP 8.9.2. Kjør `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` i denne mappen. CI kjører også instrumentert emulatorprøve med mock-GPS: skjerm av, fartspause, nytt segment, stopp og gyldig GPX. Emulatorprøven er ikke en måling av batteribruk eller bevis på stabilitet på alle telefoner.
+Spor lagres i appens private lagringsområde, uten konto eller opplasting. Nettverk brukes av kartet, ikke til å sende spor. Android-sikkerhetskopiering er slått av. GPX eksporteres via Androids filvelger. Stopp beholder punktene; sletting krever bekreftelse og er sperret for aktivt spor. Avinstallering sletter lokale spor: eksporter først.
 
-## Teknisk avgrensning
+Tvangsstopp, telefonstart, systemets prosessdrap eller batteribegrensninger kan avbryte opptaket. Ingen automatisk oppstart. Oppdateringer bes hvert 3. sekund. GPS-stabilitet og batteribruk må fortsatt prøves på den aktuelle telefonen; testen over 10 km/t er ennå ikke bekreftet av brukeren.
 
-Denne første prototypen er en liten native Android-app med `location` foreground service, og starter fra synlig aktivitet. Den bruker plattformens LocationManager og lokal lagring uten tredjeparts GPS-abonnement. Ved kartintegrasjon kan eksisterende webkart gjenbrukes; GPS-opptak og lagring skal fortsatt fungere uavhengig av kartets WebView.
+## Bygg og kvalitetssikring
+
+JDK 17, Gradle 8.11.1, Android SDK/Build Tools 35, AGP 8.9.2. Kjør `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. `preBuild` pakker den utsjekkede webkoden og dataene; bibliotekene er versjonslåst og SHA256-kontrollert. Genererte filer ligger bare i ignorert build-mappe. API-nøkler eller betalte GPS-tillegg trengs ikke.
+
+CI kjører enhetstester og en instrumentert Android 15-prøve: pakket kart, parksøk, innstillinger, Kart/Spor, tegning av faktiske sporpunkter/segmenter, GPS-opptak med skjermen av, fartspause og gyldig GPX. Full PC-/mobiltest av webkartet kjøres separat. Emulatorprøven erstatter ikke en fysisk GPS-/batteritest.
+
+WebView bruker lokal HTTPS-opprinnelse via WebViewAssetLoader, uten filtilgang eller eksponert JavaScript-til-Android-grensesnitt. Spor pushes bare til den lokale kartsiden. Eksterne lenker åpnes utenfor kartets WebView. Native GPS-tjeneste og lokal lagring er uavhengige av WebView.

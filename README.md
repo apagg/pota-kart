@@ -1,6 +1,10 @@
-# POTA Kart 0.12.8
+# POTA Kart 0.13.0
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Versjon 0.13.0 – 2026-11-29 (develop)
+
+Første Android-utgave med integrert POTA-kart og native sporopptak. Kart/Spor bytter mellom kartet og lokale opptak. Valgt lagret spor og pågående spor vises på kartet; bakgrunnsopptak, 10 km/t-filter og GPX beholdes. Android og webkart bruker felles versjonsnummer fra VERSION. Main er fortsatt 0.12.8.
 
 ## Versjon 0.12.8 – 2026-11-29
 

@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.12.8** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.0** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -310,3 +310,11 @@ Hovedversjon 0.12.8 ble publisert 2026-11-29 etter uttrykkelig godkjenning, PR #
 
 ## Android-prototype 0.1.0 – develop (2026-11-29)
 Separat native prøveapp i `android-prototype/`, Android 8.0+, uten nettverkstillatelse eller server. Brukeren starter en foreground location service fra synlig aktivitet. GPS følger fortsatt fart under fartspauser; opptaket lagrer kun under 10 km/t, og bryter segmenter ved pauser/GPS-avbrudd. Nøyaktighetsfilter maks 25 m, alder maks 15 s, opphold over 30 s og minst 3 m mellom lagrede punkter. Spor lagres som CSV i appens private lagringsområde; GPX eksporteres gjennom Androids filvelger. Valgte spor vises uten bakgrunnskart og kan slettes etter bekreftelse. Kartintegrasjon kommer etter GPS-/batteritest. Appen starter ikke automatisk etter tvangsstopp/telefonstart. Prototypens debug-signatur kan endres ved nytt bygg, så eksporter spor før eventuell avinstallering. Bygg og tester går i egen Android-workflow; hovedkartet påvirkes ikke.
+
+
+## POTA Kart 0.13.0 – Android-kart godkjent 2026-11-29
+Brukeren godkjente dagens POTA-kart, søk/innstillinger, tegning av pågående/lagrede spor og Kart/Spor-knapper i Android. Bakgrunnsopptak/GPX og GPS-filtrene bevares. Det skal ikke være egen Android-nummerering: 0.13.0 er første Android-utgave med kart, og VERSION er felles versjonskilde. Native versionName/versionCode avledes fra denne; pakken kontrollerer webversjonen. Historisk GPS-prototype 0.1.0 beholdes kun som testreferanse.
+
+Kartkode, parkdata og SHA256-verifiserte, versjonslåste webbiblioteker pakkes lokalt og lastes fra WebViewAssetLoader med HTTPS-opprinnelse. Bakgrunnskart/ferske POTA-oppslag bruker nett; offline bakgrunnskart inngår ikke. Ingen JavaScript-til-Android-grensesnitt eksponeres. Native spor sendes bare til den lokale kartsiden. IO for kartspor går utenfor UI-tråden, og store spor forenkles kun visuelt. GPS-tjenesten og GPX-originalene er uavhengige av WebView.
+
+Ny applicationId no.apagg.potakart installeres ved siden av GPS-prototypen, slik at gamle prototyperegistreringer beholdes i den gamle appen. Ingen automatisk overføring er bestilt. Main-webkartet forblir 0.12.8; nye app-/dataendringer og tester gjøres i develop. Main-cachedata ble synkronisert før pakking. Privat test-APK er debug-signert; permanent oppdateringssignering er en egen videre oppgave.
