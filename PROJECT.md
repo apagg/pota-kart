@@ -1,6 +1,6 @@
 # POTA-kart – prosjektkunnskap
 
-Sist gjennomgått: 2026-11-29. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
+Sist gjennomgått: 2026-11-30. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
 
 ## Start en ny arbeidsøkt
 1. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.0** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.1** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -318,3 +318,11 @@ Brukeren godkjente dagens POTA-kart, søk/innstillinger, tegning av pågående/l
 Kartkode, parkdata og SHA256-verifiserte, versjonslåste webbiblioteker pakkes lokalt og lastes fra WebViewAssetLoader med HTTPS-opprinnelse. Bakgrunnskart/ferske POTA-oppslag bruker nett; offline bakgrunnskart inngår ikke. Ingen JavaScript-til-Android-grensesnitt eksponeres. Native spor sendes bare til den lokale kartsiden. IO for kartspor går utenfor UI-tråden, og store spor forenkles kun visuelt. GPS-tjenesten og GPX-originalene er uavhengige av WebView.
 
 Ny applicationId no.apagg.potakart installeres ved siden av GPS-prototypen, slik at gamle prototyperegistreringer beholdes i den gamle appen. Ingen automatisk overføring er bestilt. Main-webkartet forblir 0.12.8; nye app-/dataendringer og tester gjøres i develop. Main-cachedata ble synkronisert før pakking. Privat test-APK er debug-signert; permanent oppdateringssignering er en egen videre oppgave.
+
+
+## Android 0.13.1 – enklere spor, godkjent 2026-11-30
+Kartet er eneste hovedvisning. Native Kart/Spor-knapper, separat sporskjerm, geometri-forhåndsvisning og manuell Start/Stopp fjernes. Innstillinger → Spor viser status, lagrede spor, GPX-eksport og sletting. Siste spor med lagrede punkter vises alltid i rødt; avkryssede eldre spor vises i tillegg i lilla. Valgene lagres lokalt. Et tomt nytt opptak erstatter ikke forrige synlige spor. Etter sletting av siste spor blir neste ikke-tomme spor siste spor.
+
+Kartets GPS på starter native bakgrunnsopptak; GPS av avslutter og beholder punktene. Pauset kartfølging er fortsatt GPS på. Varslets «Slå av GPS» avslutter også kartets GPS når kartet vises igjen. Livssyklus, skjerm av og WebView-/aktivitetsgjenskaping stopper ikke opptaket. Tvangsstopp/prosessdrap/telefonstart starter fortsatt ikke opptak automatisk. Punkter lagres opptil og med 10 km/t, pauses over grensen og gjenopptas i nytt segment. Eksisterende kvalitetsfiltre beholdes.
+
+WebView-kommunikasjon bruker AndroidX WebMessageListener, begrenset til appens lokale HTTPS-opprinnelse og hovedramme, med liten kommandoliste og validerte spor-ID-er. Den erstatter 0.13.0-beskrivelsen om ingen web→native-kommunikasjon. Ingen generell filtilgang eller addJavascriptInterface. Android/web deler 0.13.1; stabil main forblir 0.12.8. Debug-signering og behovet for fysisk GPS-/batteritest er fortsatt beskrevet i Android README/TODO.

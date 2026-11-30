@@ -28,35 +28,72 @@ public class BackgroundRecordingTest {
         shell("appops set "+context.getPackageName()+" android:mock_location allow");
         LocationManager lm=(LocationManager)context.getSystemService(Context.LOCATION_SERVICE);
         lm.addTestProvider("gps",false,false,false,false,true,true,true,Criteria.POWER_LOW,Criteria.ACCURACY_FINE);lm.setTestProviderEnabled("gps",true);
+        for(File f:TrackStore.files(context))assertTrue(f.delete());
+        // Two real saved tracks exercise latest+older selection before the new session has points.
+        File older=new File(TrackStore.directory(context),"spor-1700000000000.csv"),last=new File(TrackStore.directory(context),"spor-1700000001000.csv");
+        try(FileWriter out=new FileWriter(older)){out.write("59,11.0003,1700000000000,1,3,1\n");}
+        try(FileWriter out=new FileWriter(last)){out.write("59,11.0004,1700000001000,1,3,1\n");}
         try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)){
-            waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&typeof window.potaAndroidApplyTracks==='function'");
-            activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());});
-            assertTrue(js(activity,"document.title").contains("0.13.0"));
-            assertEquals("true",js(activity,"document.body.classList.contains('mobile-layout')"));
-            assertEquals("true",js(activity,"typeof Android==='undefined'"));
+            waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&document.getElementById('androidTrackSettings')!==null");
+            activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());assertFalse(a.mapPanel.getSettings().getAllowFileAccess());});
+            assertTrue(js(activity,"document.title").contains("0.13.1"));
+            assertEquals("true",js(activity,"document.body.classList.contains('mobile-layout')&&typeof PotaNative.postMessage==='function'&&typeof Android==='undefined'"));
+            assertEquals("true",js(activity,"!document.querySelector('#androidTrackSettings canvas,#androidTrackSettings svg')&&!document.getElementById('androidTrackSettings').textContent.includes('Start nytt spor')"));
+            waitJs(activity,"window.potaAndroidTrackState?.ids.length===1&&window.potaAndroidTrackState.ids[0]==='spor-1700000001000.csv'");
+            js(activity,"document.querySelector('[data-track-id=\"spor-1700000000000.csv\"] input').click();true");
+            waitJs(activity,"window.potaAndroidTrackState?.tracks===2");
             // A real park search uses the bundled catalog/shards and existing UI handlers.
-            js(activity,"document.getElementById('q').value='NO-0862';document.getElementById('search').click();true");
+            js(activity,"document.getElementById('q').value='NO-0862';document.getElementById('search').click();parkColors.set('normal','#123456');true");
             waitJs(activity,"selectedParks.has('NO-0862')");
-            js(activity,"parkColors.set('normal','#123456');true");
-            activity.onActivity(a->{assertFalse(a.mapPanel.getSettings().getAllowFileAccess());a.showTracks();a.startRecording();});until(()->TrackingService.active);
-            fix(lm,11,1);until(()->TrackingService.points>=1);
-            activity.onActivity(a->a.showMap(false));
-            waitJs(activity,"window.potaAndroidTrackState?.points>=1");
+            js(activity,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);
+            String recorded=TrackingService.currentName;
+            waitJs(activity,"window.potaAndroidTrackState?.tracks===2&&window.potaAndroidTrackState.ids.includes('spor-1700000001000.csv')");
+            // Pausing map following must not stop recording or create a new file.
+            js(activity,"map.fire('dragstart');true");
+            assertEquals("true",js(activity,"document.getElementById('locateBtn').dataset.gpsState==='paused'"));
+            assertTrue(TrackingService.active);assertEquals(recorded,TrackingService.currentName);
+            // Recreation destroys only the WebView, not the independent GPS service.
+            activity.recreate();
+            waitJs(activity,"window.potaAndroidTrackState?.tracks===2&&gpsWatchId!==null");
+            assertTrue(TrackingService.active);assertEquals(recorded,TrackingService.currentName);
             assertEquals("true",js(activity,"parkColors.get('normal')==='#123456'"));
+            fix(lm,11,1);until(()->TrackingService.points>=1);
+            waitJs(activity,"window.potaAndroidTrackState?.tracks===2&&!window.potaAndroidTrackState.ids.includes('spor-1700000001000.csv')");
+            js(activity,"document.querySelector('[data-track-id=\"spor-1700000001000.csv\"] input').click();true");
+            waitJs(activity,"window.potaAndroidTrackState?.tracks===3");
+            // The latest checkbox is locked; removing an older selection preserves the latest.
+            assertEquals("true",js(activity,"[...document.querySelectorAll('#androidTrackList .track-row')].filter(x=>x.querySelector('input').disabled&&x.querySelector('input').checked).length===1"));
+            js(activity,"document.querySelector('[data-track-id=\"spor-1700000000000.csv\"] input').click();true");
+            waitJs(activity,"window.potaAndroidTrackState?.tracks===2");
+            // Even an iframe sharing the asset origin cannot control native recording.
+            js(activity,"(()=>{const f=document.createElement('iframe');f.srcdoc='<script>PotaNative.postMessage(JSON.stringify({command:\"gps\",enabled:false}))<'+ '/script>';document.body.append(f);return true})()");
+            Thread.sleep(1000);assertTrue("Iframe must not stop GPS",TrackingService.active);
+            js(activity,"PotaNative.postMessage(JSON.stringify({command:'select',id:'../not-a-track.csv',selected:true}));true");
+            activity.onActivity(a->assertEquals(java.util.Set.of("spor-1700000001000.csv"),a.selectedTracks()));
             shell("input keyevent KEYCODE_HOME");shell("input keyevent KEYCODE_SLEEP");
             int first=TrackingService.points;fix(lm,11.00008,1);until(()->TrackingService.points>first);
             int before=TrackingService.points;fix(lm,11.00016,6);assertEquals(before,TrackingService.points);
             fix(lm,11.00024,1);until(()->TrackingService.points>before);
+            // The notification stop action also turns off map GPS when the app returns.
             context.startService(new Intent(context,TrackingService.class).setAction(TrackingService.STOP));until(()->!TrackingService.active);
-            File file=new File(TrackStore.directory(context),TrackingService.currentName);assertTrue(TrackStore.read(file).stream().anyMatch(r->r.segment()==2));
+            File file=new File(TrackStore.directory(context),recorded);assertTrue(TrackStore.read(file).stream().anyMatch(r->r.segment()==2));
             ByteArrayOutputStream xml=new ByteArrayOutputStream();TrackStore.gpx(file,xml);var factory=DocumentBuilderFactory.newInstance();factory.setNamespaceAware(true);var doc=factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml.toByteArray()));assertEquals(2,doc.getElementsByTagNameNS("http://www.topografix.com/GPX/1/1","trkseg").getLength());
             shell("input keyevent KEYCODE_WAKEUP");shell("wm dismiss-keyguard");
             shell("am start -n "+new ComponentName(context,MainActivity.class).flattenToString());Thread.sleep(500);
             assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED,activity.getState());
-            activity.onActivity(a->{a.refreshFiles();a.showSelected();a.showMap(true);assertEquals(android.view.View.VISIBLE,a.mapPanel.getWindowVisibility());assertTrue(a.mapPanel.getHeight()>200);});
-            waitJs(activity,"window.potaAndroidTrackState?.points===3&&window.potaAndroidTrackState?.segments===2&&map.getZoom()>=16&&map.getCenter().distanceTo([59,11.00012])<100");
+            waitJs(activity,"gpsWatchId===null&&window.potaAndroidTrackState?.tracks===2&&window.potaAndroidTrackState.points===4&&window.potaAndroidTrackState.segments===3");
+            // GPS on/off ends a new empty recording while leaving the latest saved track visible.
+            lm.setTestProviderEnabled("gps",false);
+            js(activity,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);
+            waitJs(activity,"gpsWatchId!==null");
+            js(activity,"document.getElementById('mobileLocate').click();true");until(()->!TrackingService.active);
+            waitJs(activity,"gpsWatchId===null&&window.potaAndroidTrackState?.tracks===2&&window.potaAndroidTrackState.ids.includes('"+recorded+"')");
+            activity.onActivity(a->{a.mapPanel.render(true);assertEquals(android.view.View.VISIBLE,a.mapPanel.getWindowVisibility());assertTrue(a.mapPanel.getHeight()>200);});
+            waitJs(activity,"map.getZoom()>=16&&map.getCenter().distanceTo([59,11.0002])<150");
             Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-map-test.png");
-            activity.onActivity(a->{a.showTracks();assertTrue(a.tracksVisible());});Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-prototype-test.png");
+            js(activity,"document.getElementById('mobileSettings').click();document.getElementById('androidTrackSettings').open=true;document.getElementById('mobilePanelContent').scrollTop=0;true");
+            assertEquals("true",js(activity,"document.getElementById('infoPanel').dataset.mobileView==='settings'&&!document.getElementById('mobileSettingsContent').hidden&&document.getElementById('androidTrackSettings').getBoundingClientRect().height>100"));
+            Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-prototype-test.png");
         }finally{
             context.stopService(new Intent(context,TrackingService.class));lm.removeTestProvider("gps");shell("input keyevent KEYCODE_WAKEUP");
         }

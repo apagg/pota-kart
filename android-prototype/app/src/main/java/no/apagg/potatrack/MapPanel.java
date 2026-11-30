@@ -8,6 +8,8 @@ import android.os.Build;
 import android.util.Log;
 import android.webkit.*;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import org.json.*;
 import java.io.*;
 import java.util.*;
@@ -23,6 +25,8 @@ final class MapPanel extends WebView {
     private String permissionOrigin,signature="";
     private boolean dead,fitPending;
     private int generation;
+    private final Map<String,String> rowStamps=new HashMap<>();
+    private final Map<String,List<TrackStore.Row>> rowCache=new HashMap<>();
     MapPanel(MainActivity activity){
         super(activity);owner=activity;setContentDescription("POTA-kart");
         WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(activity)).build();
@@ -40,7 +44,7 @@ final class MapPanel extends WebView {
                 return true;
             }
             @Override public void onPageFinished(WebView view,String url){signature="";}
-            @Override public void onReceivedError(WebView view,WebResourceRequest r,WebResourceError error){if(r.isForMainFrame())owner.message("Kartet kunne ikke åpnes. Sporopptaket er fortsatt tilgjengelig.");}
+            @Override public void onReceivedError(WebView view,WebResourceRequest r,WebResourceError error){if(r.isForMainFrame())owner.message("Kartet kunne ikke åpnes. Lagrede spor er bevart på telefonen.");}
         });
         setWebChromeClient(new WebChromeClient(){
             @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback callback){
@@ -48,28 +52,50 @@ final class MapPanel extends WebView {
                 if(!"https".equals(u.getScheme())||!"appassets.androidplatform.net".equals(u.getHost())){callback.invoke(origin,false,false);return;}
                 if(owner.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||owner.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED){callback.invoke(origin,true,false);return;}
                 if(permission!=null)permission.invoke(permissionOrigin,false,false);
-                permission=callback;permissionOrigin=origin;owner.requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION,android.Manifest.permission.ACCESS_FINE_LOCATION},2);
+                permission=callback;permissionOrigin=origin;owner.requestMapLocationPermission();
             }
             @Override public boolean onConsoleMessage(ConsoleMessage message){if(message.messageLevel()==ConsoleMessage.MessageLevel.ERROR)Log.e("PotaMap",message.message());return true;}
         });
+        if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
+            WebViewCompat.addWebMessageListener(this,"PotaNative",Set.of("https://appassets.androidplatform.net"),(view,message,origin,mainFrame,reply)->{
+                if(!mainFrame||!"https://appassets.androidplatform.net".equals(origin.toString())||!URL.equals(getUrl()))return;
+                String json=message.getData();if(json==null||json.length()>4096)return;
+                try{owner.command(new JSONObject(json));}catch(JSONException ignored){/* Only the small command schema is accepted. */}
+            });
+        }else owner.message("Oppdater Android System WebView for automatisk sporopptak.");
         loadUrl(URL);
     }
     void replyLocationPermission(){if(permission!=null){boolean allowed=owner.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||owner.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;permission.invoke(permissionOrigin,allowed,false);permission=null;}}
-    void render(File selected,boolean fit){
+    void invalidateTracks(){signature="";}
+    void render(boolean fit){
         if(dead||getVisibility()!=VISIBLE||!URL.equals(getUrl()))return;
         fitPending|=fit;
-        File active=TrackingService.active?new File(TrackStore.directory(owner),TrackingService.currentName):null;
-        String next=stamp(selected)+"|"+stamp(active);
-        if(next.equals(signature)&&!fitPending)return;signature=next;int request=++generation;
+        File[] files=TrackStore.files(owner);Set<String> selected=owner.selectedTracks();
+        boolean gps=owner.gpsEnabled(),active=TrackingService.active;String activeName=TrackingService.currentName,gpsToken=owner.gpsToken;
+        String status=TrackingService.status;Double speed=TrackingService.speed;int count=TrackingService.points;
+        StringBuilder key=new StringBuilder(selected.toString()).append(gpsToken).append(gps).append(active).append(status).append(speed).append(count);
+        for(File f:files)key.append('|').append(stamp(f));
+        String next=key.toString();if(next.equals(signature)&&!fitPending)return;signature=next;int request=++generation;
         io.execute(()->{
             try{
-                JSONArray tracks=new JSONArray();
-                if(selected!=null&&selected.exists())tracks.put(track(selected,active!=null&&selected.equals(active)));
-                if(active!=null&&active.exists()&&!active.equals(selected))tracks.put(track(active,true));
+                JSONArray tracks=new JSONArray(),catalog=new JSONArray();String latest="";
+                Set<String> names=new HashSet<>();for(File f:files)names.add(f.getName());
+                rowCache.keySet().retainAll(names);rowStamps.keySet().retainAll(names);
+                for(File f:files){
+                    String id=f.getName(),stamp=stamp(f);
+                    if(!stamp.equals(rowStamps.get(id))){rowCache.put(id,TrackStore.read(f));rowStamps.put(id,stamp);}
+                    List<TrackStore.Row> rows=rowCache.get(id);boolean recording=active&&id.equals(activeName);
+                    if(rows.isEmpty()&&!recording)continue;
+                    boolean last=latest.isEmpty()&&!rows.isEmpty();if(last)latest=id;
+                    boolean visible=last||selected.contains(id);
+                    catalog.put(new JSONObject().put("id",id).put("time",Long.parseLong(id.substring(5,id.length()-4))).put("points",rows.size()).put("latest",last).put("active",recording).put("selected",visible));
+                    if(visible&&!rows.isEmpty())tracks.put(track(f,rows,last));
+                }
+                JSONObject data=new JSONObject().put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
                 post(()->{
                     if(dead||request!=generation)return;
                     try{
-                        JSONObject data=new JSONObject().put("tracks",tracks).put("fit",fitPending);
+                        data.put("fit",fitPending);
                         if(!URL.equals(getUrl())){signature="";return;}
                         evaluateJavascript("window.potaAndroidApplyTracks ? window.potaAndroidApplyTracks("+data+") : false",result->{if(dead||request!=generation)return;if("true".equals(result))fitPending=false;else signature="";});
                     }catch(JSONException e){signature="";owner.message("Kunne ikke vise sporet på kartet");}
@@ -78,14 +104,14 @@ final class MapPanel extends WebView {
         });
     }
     private static String stamp(File f){return f==null?"":f.getName()+":"+f.length()+":"+f.lastModified();}
-    private static JSONObject track(File f,boolean active) throws IOException,JSONException {
-        List<TrackStore.Row> rows=TrackStore.read(f);JSONArray segments=new JSONArray(),segment=null;int id=-1,step=Math.max(1,(int)Math.ceil(rows.size()/10000.0));
+    private static JSONObject track(File f,List<TrackStore.Row> rows,boolean latest) throws JSONException {
+        JSONArray segments=new JSONArray(),segment=null;int id=-1,step=Math.max(1,(int)Math.ceil(rows.size()/10000.0));
         for(int i=0;i<rows.size();i++){
             TrackStore.Row row=rows.get(i);boolean first=row.segment()!=id,last=i==rows.size()-1||rows.get(i+1).segment()!=row.segment();
             if(first){segment=new JSONArray();segments.put(segment);id=row.segment();}
             if(first||last||i%step==0)segment.put(new JSONArray().put(row.lat()).put(row.lon()));
         }
-        return new JSONObject().put("id",f.getName()).put("active",active).put("segments",segments);
+        return new JSONObject().put("id",f.getName()).put("latest",latest).put("segments",segments);
     }
     @Override public void destroy(){dead=true;generation++;io.shutdownNow();if(permission!=null){permission.invoke(permissionOrigin,false,false);permission=null;}super.destroy();}
 }

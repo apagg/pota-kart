@@ -22,8 +22,8 @@ public final class TrackEngine {
         double speed=f.speed!=null && Double.isFinite(f.speed) && f.speed>=0?f.speed:derived;
         if (!Double.isFinite(speed)) { broken=true; status="Venter på fartsmåling"; speedKmh=null; return null; }
         speedKmh=speed*3.6;
-        if (speed>=LIMIT || (last!=null && derived>LIMIT+(last.accuracy+f.accuracy)/dt)) { broken=true; accepted=null; status="Pause – fart 10 km/t eller mer / GPS-hopp"; return null; }
-        status="Registrerer under 10 km/t";
+        if (speed>LIMIT || (last!=null && derived>LIMIT+(last.accuracy+f.accuracy)/dt)) { broken=true; accepted=null; status="Pause – fart over 10 km/t / GPS-hopp"; return null; }
+        status="Registrerer opptil 10 km/t";
         if (!broken && accepted!=null && distance(accepted,f)<3) return null; // Avoid stationary drift/duplicate points.
         if (broken) segment++;
         broken=false; accepted=f;

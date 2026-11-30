@@ -1,12 +1,57 @@
-// Native-to-web data only. There is no JavaScript interface exposing Android files.
+// Android-only map integration. The message listener is restricted to the local main frame.
 (()=>{
- let layer;
+ let layer,section,catalogKey='',suppressGps=false,pendingGps=null,sequence=0;
+ const send=data=>window.PotaNative?.postMessage(JSON.stringify(data));
+ function setup(){
+  if(section)return;
+  section=document.createElement('details');section.id='androidTrackSettings';section.className='color-settings';
+  section.innerHTML='<summary>Spor</summary><p class="small">Spor lagres automatisk når GPS er på, også med skjermen av. Punkter ved fart over 10 km/t utelates. Siste spor vises alltid; velg eldre spor i tillegg.</p><p id="androidTrackStatus" class="small" role="status"></p><div id="androidTrackList"></div><p class="small">Siste spor er rødt. Valgte eldre spor er lilla. Spor lagres på telefonen; eksporter dem før avinstallering.</p>';
+  const style=document.createElement('style');style.textContent='#androidTrackSettings{margin:0 0 12px}#androidTrackList .track-row{padding:10px 0;border-top:1px solid #dbe2ea}#androidTrackList label{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5}#androidTrackList input{flex:0 0 auto;width:22px;height:22px;margin:0}#androidTrackList .track-actions{display:flex;gap:8px;margin:6px 0 0 32px}#androidTrackList button{min-height:40px;padding:6px 12px}';document.head.append(style);
+  const mq=matchMedia('(max-width:700px)');
+  const mount=()=>{const parent=document.getElementById(mq.matches?'mobileSettingsContent':'desktopSettings');parent.prepend(section);};
+  mount();mq.addEventListener('change',mount);
+  document.addEventListener('pota:gps',e=>{
+   if(suppressGps)return;
+   // Dragging only pauses following. Recording follows the active GPS watch.
+   const enabled=!!e.detail.active;
+   if(enabled===(pendingGps?.enabled??window.potaAndroidGpsEnabled))return;
+   pendingGps={enabled,token:Date.now()+'-'+(++sequence)};send({command:'gps',...pendingGps});
+  });
+ }
+ function updateSettings(data){
+  const speed=Number.isFinite(data.speed)?' · '+data.speed.toLocaleString('nb-NO',{maximumFractionDigits:1})+' km/t':'';
+  document.getElementById('androidTrackStatus').textContent=(data.recording?data.status+' · '+data.points+' punkter':data.gps?'Starter GPS-opptak…':'GPS av – lagrede spor vises i kartet')+speed;
+  const catalog=data.catalog||[],key=JSON.stringify(catalog);
+  if(key===catalogKey)return;catalogKey=key;
+  const list=document.getElementById('androidTrackList');list.replaceChildren();
+  if(!catalog.length){const p=document.createElement('p');p.className='small';p.textContent='Ingen lagrede spor ennå. Slå på GPS i kartet for å begynne.';list.append(p);}
+  for(const track of catalog){
+   const row=document.createElement('div');row.className='track-row';row.dataset.trackId=track.id;
+   const label=document.createElement('label'),check=document.createElement('input'),text=document.createElement('span');
+   check.type='checkbox';check.checked=track.selected;check.disabled=track.latest||!track.points;check.setAttribute('aria-label','Vis spor fra '+new Date(track.time).toLocaleString('nb-NO'));
+   check.onchange=()=>send({command:'select',id:track.id,selected:check.checked});
+   text.textContent=new Date(track.time).toLocaleString('nb-NO')+' · '+track.points+' punkter'+(track.latest?' · Siste spor – vises alltid':'')+(track.active?' · Pågående':'');
+   label.append(check,text);row.append(label);
+   const actions=document.createElement('div');actions.className='track-actions';
+   for(const [command,title] of [['export','Eksporter GPX'],['delete','Slett']]){
+    const button=document.createElement('button');button.type='button';button.textContent=title;button.disabled=command==='delete'&&track.active||command==='export'&&!track.points;button.onclick=()=>send({command,id:track.id});actions.append(button);
+   }
+   row.append(actions);list.append(row);
+  }
+ }
  window.potaAndroidApplyTracks=data=>{
-  if(typeof map==='undefined'||typeof L==='undefined'||typeof geometryAtlas==='undefined'||!geometryAtlas.ready)return false;
+  if(typeof map==='undefined'||typeof L==='undefined'||typeof geometryAtlas==='undefined'||!geometryAtlas.ready||typeof locateUser!=='function')return false;
+  setup();updateSettings(data);
+  // Do not let an older asynchronous payload undo a GPS click awaiting its acknowledgement.
+  if(!pendingGps||pendingGps.token===data.gpsToken){
+   pendingGps=null;window.potaAndroidGpsEnabled=data.gps;
+   suppressGps=true;
+   try{if(data.gps&&gpsWatchId===null)locateUser();else if(!data.gps&&gpsWatchId!==null)stopGps();}finally{suppressGps=false;}
+  }
   if(!map.getPane('androidTrackPane')){map.createPane('androidTrackPane');map.getPane('androidTrackPane').style.zIndex=645;map.getPane('androidTrackPane').style.pointerEvents='none';}
   layer ||= L.featureGroup().addTo(map);layer.clearLayers();
   for(const track of data.tracks||[]){
-   const color=track.active?'#dc2626':'#7c3aed';
+   const color=track.latest?'#dc2626':'#7c3aed';
    for(const segment of track.segments||[]){
     if(!segment.length)continue;
     const style={pane:'androidTrackPane',interactive:false,lineCap:'round',lineJoin:'round'};
@@ -14,8 +59,10 @@
     L.circleMarker(segment[0],{...style,radius:4,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(layer);
    }
   }
-  window.potaAndroidTrackState={tracks:data.tracks?.length||0,segments:(data.tracks||[]).reduce((n,t)=>n+t.segments.length,0),points:(data.tracks||[]).reduce((n,t)=>n+t.segments.reduce((a,s)=>a+s.length,0),0)};
+  window.potaAndroidTrackState={ids:(data.tracks||[]).map(t=>t.id),tracks:data.tracks?.length||0,segments:(data.tracks||[]).reduce((n,t)=>n+t.segments.length,0),points:(data.tracks||[]).reduce((n,t)=>n+t.segments.reduce((a,s)=>a+s.length,0),0)};
+  map.invalidateSize({pan:false});
   if(data.fit&&layer.getLayers().length){const b=layer.getBounds();if(b.isValid())map.fitBounds(b.pad(.15),{maxZoom:17,animate:false});}
-  map.invalidateSize({pan:false});return true;
+  return true;
  };
+ send({command:'ready'});
 })();

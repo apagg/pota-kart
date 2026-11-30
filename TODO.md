@@ -50,5 +50,12 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 
 ## Android 0.13.0
 0.13.0 har grønne PC-/mobil-/Android-kontroller og test-APK er levert.
-- [ ] Brukertest Kart/Spor, søk/innstillinger og spor på kartet på faktisk telefon.
+- [ ] Brukertest 0.13.1: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
 - [ ] Avtal permanent APK-signering før ordinære oppdateringer/distribusjon.
+
+
+## Android 0.13.1 – godkjent 2026-11-30
+- [x] Avtalt: bare kart som hovedvisning, Spor under Innstillinger, ingen geometri-forhåndsvisning eller manuell opptaksstyring.
+- [x] Implementert automatisk opptak med GPS på, pause over 10 km/t og siste spor med valgte eldre i tillegg.
+- [ ] Bekreft bygg, enhetstester/lint, Android 15-emulator og full PC-/mobilkontroll før levering.
+- [ ] Lever ny test-APK/ZIP etter grønne kontroller; dokumenter verifisert resultat i STATUS.
