@@ -57,5 +57,5 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 ## Android 0.13.1 – godkjent 2026-11-30
 - [x] Avtalt: bare kart som hovedvisning, Spor under Innstillinger, ingen geometri-forhåndsvisning eller manuell opptaksstyring.
 - [x] Implementert automatisk opptak med GPS på, pause over 10 km/t og siste spor med valgte eldre i tillegg.
-- [ ] Bekreft bygg, enhetstester/lint, Android 15-emulator og full PC-/mobilkontroll før levering.
-- [ ] Lever ny test-APK/ZIP etter grønne kontroller; dokumenter verifisert resultat i STATUS.
+- [x] Bygg, fire enhetstester/lint, Android 15-emulator og full PC-/mobilkontroll bestått; se STATUS.
+- [x] Test-APK/ZIP for 0.13.1 gjort tilgjengelig etter grønne kontroller; resultat/hash dokumentert i STATUS.
