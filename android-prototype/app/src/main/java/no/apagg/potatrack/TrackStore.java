@@ -10,9 +10,16 @@ public final class TrackStore {
     public static File directory(Context c) { File d=new File(c.getFilesDir(),"tracks"); if(!d.exists()&&!d.mkdirs())throw new IllegalStateException("Kunne ikke opprette sporlager"); return d; }
     public static File create(Context c) throws IOException { File f=new File(directory(c),"spor-"+System.currentTimeMillis()+".csv");if(!f.createNewFile())throw new IOException("Sporet finnes allerede");return f; }
     public static File[] files(Context c) { File[] fs=directory(c).listFiles((d,n)->n.matches("spor-[0-9]+\\.csv"));if(fs==null)return new File[0];Arrays.sort(fs,Comparator.comparing(File::getName).reversed());return fs; }
-    public static synchronized void append(File file, TrackEngine.Point p) throws IOException {
-        TrackEngine.Fix f=p.fix();String row=f.lat()+","+f.lon()+","+f.time()+","+p.segment()+","+f.accuracy()+","+p.speed()+"\n";
-        try(FileOutputStream out=new FileOutputStream(file,true)){out.write(row.getBytes(StandardCharsets.UTF_8));out.getFD().sync();}
+    public static void append(File file, TrackEngine.Point point) throws IOException { appendAll(file,List.of(point)); }
+    public static synchronized void appendAll(File file,List<TrackEngine.Point> points) throws IOException {
+        if(points.isEmpty())return;
+        try(FileOutputStream out=new FileOutputStream(file,true)){
+            for(TrackEngine.Point point:points){
+                TrackEngine.Fix f=point.fix();String row=f.lat()+","+f.lon()+","+f.time()+","+point.segment()+","+f.accuracy()+","+point.speed()+"\n";
+                out.write(row.getBytes(StandardCharsets.UTF_8));
+            }
+            out.getFD().sync();
+        }
     }
     public record Row(double lat,double lon,long time,int segment) {}
     public static synchronized List<Row> read(File f) throws IOException {

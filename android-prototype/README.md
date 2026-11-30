@@ -1,10 +1,10 @@
-# POTA Kart 0.13.1 for Android
+# POTA Kart 0.13.2 for Android
 
 Felles versjonsnummer med webkartet fra `VERSION`. Hovedkartet på main står på 0.12.8. Android 8.0+ med oppdatert Android System WebView.
 
 ## Installering
 
-Last ned `pota-kart-0.13.1-debug.apk` fra den grønne **Android POTA Kart**-kjøringen. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
+Last ned `pota-kart-0.13.2-debug.apk` fra den grønne **Android POTA Kart**-kjøringen. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
 
 APK-en er debug-signert. Nye bygg kan ha en annen debug-signatur, så **eksporter gamle spor før eventuell avinstallering**. Permanent oppdateringssignering avtales før ordinær distribusjon.
 
@@ -19,7 +19,7 @@ APK-en er debug-signert. Nye bygg kan ha en annen debug-signatur, så **eksporte
 
 ## GPS og lagring
 
-Punkter ved fart **over 10 km/t** utelates; opptaket fortsetter automatisk opptil og med 10 km/t. GPS følges fortsatt over grensen for å oppdage lavere fart igjen. Pauser tegnes som separate segmenter uten rette forbindelseslinjer. Nøyaktighetsfilter maks 25 m, alder maks 15 s, opphold over 30 s, hoppfilter og minst 3 m mellom lagrede punkter beholdes.
+Punkter ved fart **over 10 km/t** utelates. Etter høy fart kreves minst **90 sekunder med lav fart og 50 meters bevegelse** før lagringen gjenopptas. Korte stopp i kryss gir dermed ingen lagrede punkter. Kandidatpunktene holdes i minnet og hele den bekreftede gåperioden lagres som nytt segment. Ny høy fart, dårlig/manglende GPS eller mer enn 15 sekunder uten bevegelse forkaster ventepunktene. Bevegelseskravet bruker godkjente GPS-punkter med fart minst 0,5 m/s; stillstand og stillstandsdrift bekrefter ikke gange. Kravet huskes ved GPS av/på og tjenestestart, men ubekreftede punkter lagres aldri. Vanlig oppstart til fots uten tidligere registrert kjøring starter umiddelbart. GPS alene kan fortsatt forveksle langsom kø med gange. GPS følges fortsatt over grensen for å oppdage lavere fart igjen. Pauser tegnes som separate segmenter uten rette forbindelseslinjer. Nøyaktighetsfilter maks 25 m, alder maks 15 s, opphold over 30 s, hoppfilter og minst 3 m mellom lagrede punkter beholdes.
 
 Spor og innstillinger lagres på telefonen uten konto eller opplasting. Android-sikkerhetskopiering er av. GPX eksporteres gjennom Androids filvelger. Avinstallering sletter lokale spor; eksporter først.
 
@@ -29,6 +29,6 @@ Tvangsstopp, telefonstart, prosessdrap eller batteribegrensninger kan avbryte op
 
 JDK 17, Gradle 8.11.1, Android SDK/Build Tools 35, AGP 8.9.2. Kjør `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. PreBuild pakker webkode/data og SHA256-verifiserte biblioteker; genererte filer ligger bare i ignorert build-mappe.
 
-CI prøver pakket kart og parksøk, automatisk opptak fra kartets GPS, fortsatt opptak ved pauset kartfølging og skjerm av, fartspause/segmenter/GPX, siste spor + eldre valg, gjenskaping, GPS-avslutning og avvisning av iframe-kommandoer. Full PC-/mobiltest av webkartet går separat. Emulatoren erstatter ikke fysisk telefon-/batteritest.
+CI prøver pakket kart og parksøk, automatisk opptak fra kartets GPS, fortsatt opptak ved pauset kartfølging og skjerm av, trafikkstopp, 90-sekunders bekreftelse/tilbakeføring/segmenter/GPX, siste spor + eldre valg, gjenskaping, GPS-avslutning og avvisning av iframe-kommandoer. Full PC-/mobiltest av webkartet går separat. Emulatoren erstatter ikke fysisk telefon-/batteritest.
 
 WebView bruker lokal HTTPS via WebViewAssetLoader, uten filtilgang. AndroidX WebMessageListener godtar bare appens lokale opprinnelse og hovedramme. En begrenset kommandoliste styrer GPS, sporvalg, eksport og sletting med validerte filnavn. Eksterne lenker åpnes utenfor WebView. Native GPS-tjeneste/lagring fungerer uavhengig av kartets livssyklus.

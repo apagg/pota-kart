@@ -1,6 +1,10 @@
-# POTA Kart 0.13.1
+# POTA Kart 0.13.2
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Versjon 0.13.2 – 2026-11-30 (develop)
+
+Etter fart over 10 km/t bekreftes gange i minst 90 sekunder og 50 meter før sporlagring gjenopptas. Korte bilstopp forkastes. Ventepunktene tas med fra starten når gåturen bekreftes; ny høy fart, GPS-brudd eller lang stillstand forkaster dem. Vanlig oppstart til fots er umiddelbar. Kravet om bekreftelse huskes gjennom GPS av/på. Felles web/Android-versjon; main er fortsatt 0.12.8.
 
 ## Versjon 0.13.1 – 2026-11-30 (develop)
 

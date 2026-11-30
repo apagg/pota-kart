@@ -1,6 +1,6 @@
 # POTA-kart – åpne oppgaver
 
-Sist gjennomgått: 2026-11-29. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
+Sist gjennomgått: 2026-11-30. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
 
 ## Develop: Vestfold og Telemark
 Hovedversjon 0.12.8 er godkjent og publisert 2026-11-29 med grønne kontroller.
@@ -59,3 +59,10 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 - [x] Implementert automatisk opptak med GPS på, pause over 10 km/t og siste spor med valgte eldre i tillegg.
 - [x] Bygg, fire enhetstester/lint, Android 15-emulator og full PC-/mobilkontroll bestått; se STATUS.
 - [x] Test-APK/ZIP for 0.13.1 gjort tilgjengelig etter grønne kontroller; resultat/hash dokumentert i STATUS.
+
+
+## Android 0.13.2 – trafikkstopp
+- [x] Godkjent 90 sekunders bekreftelse med bevegelse etter kjøring og midlertidige punkter som tas med ved bekreftet gange.
+- [x] Implementert ventefilter, samlet lagring av bekreftede punkter og husket bekreftelseskrav ved GPS av/på.
+- [ ] Fullfør enhetstester/lint, Android-emulator og PC-/mobilkontroller; lever ny APK/ZIP etter grønne resultater.
+- [ ] Brukertest trafikklys/kryss, overgang fra bil til gange, langsom kø og batteribruk på fysisk telefon.

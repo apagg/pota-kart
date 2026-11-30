@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.1** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.2** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -326,3 +326,9 @@ Kartet er eneste hovedvisning. Native Kart/Spor-knapper, separat sporskjerm, geo
 Kartets GPS på starter native bakgrunnsopptak; GPS av avslutter og beholder punktene. Pauset kartfølging er fortsatt GPS på. Varslets «Slå av GPS» avslutter også kartets GPS når kartet vises igjen. Livssyklus, skjerm av og WebView-/aktivitetsgjenskaping stopper ikke opptaket. Tvangsstopp/prosessdrap/telefonstart starter fortsatt ikke opptak automatisk. Punkter lagres opptil og med 10 km/t, pauses over grensen og gjenopptas i nytt segment. Eksisterende kvalitetsfiltre beholdes.
 
 WebView-kommunikasjon bruker AndroidX WebMessageListener, begrenset til appens lokale HTTPS-opprinnelse og hovedramme, med liten kommandoliste og validerte spor-ID-er. Den erstatter 0.13.0-beskrivelsen om ingen web→native-kommunikasjon. Ingen generell filtilgang eller addJavascriptInterface. Android/web deler 0.13.1; stabil main forblir 0.12.8. Debug-signering og behovet for fysisk GPS-/batteritest er fortsatt beskrevet i Android README/TODO.
+
+
+## Android 0.13.2 – bekreft gange etter kjøring (godkjent 2026-11-30)
+Brukertest viste at sporet startet ved bilstopp i kryss. Etter fart over 10 km/t skal lav fart og faktisk bevegelse bekreftes i minst 90 sekunder før lagring gjenopptas. Kandidatpunkter holdes i minnet; hele den bekreftede gåperioden tas med i nytt segment. Ny høy fart forkaster kandidatene. Vanlig oppstart til fots er umiddelbar. Siste spor og valgte eldre spor vises fortsatt som før.
+
+Bevegelsesfilteret krever minst 50 m samlet bevegelse mellom godkjente punkter med fart minst 0,5 m/s. Mer enn 15 s uten et slikt bevegelsespunkt, dårlig GPS, et GPS-hopp eller GPS-brudd forkaster kandidatene og starter bekreftelsen på nytt. Høyfartslåsen beholdes gjennom slike brudd og lagres i lokale preferanser ved endring, slik at GPS av/på/tjenestestart ikke omgår bekreftelsen. Ubetinget GPS-hopp med rapportert lav fart innfører ikke høyfartslås. GPS alene kan forveksle langsom kø med gange. Fysisk prøving gjenstår; automatisk aktivitetssensor inngår ikke. Felles versjon 0.13.2 i develop, main fortsatt 0.12.8.

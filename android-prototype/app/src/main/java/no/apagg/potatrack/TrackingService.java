@@ -14,10 +14,10 @@ public final class TrackingService extends Service implements LocationListener {
     public static volatile String status="Klar", currentName="";
     public static volatile Double speed;
     public static volatile int points;
-    private final TrackEngine engine=new TrackEngine();
+    private RecordingPolicy policy;
     private LocationManager locations;
     private File file;
-    @Override public void onCreate(){super.onCreate();locations=(LocationManager)getSystemService(LOCATION_SERVICE);NotificationChannel ch=new NotificationChannel("tracking","GPS-opptak",NotificationManager.IMPORTANCE_LOW);getSystemService(NotificationManager.class).createNotificationChannel(ch);}
+    @Override public void onCreate(){super.onCreate();policy=new RecordingPolicy(getSharedPreferences("state",0).getBoolean("afterDriving",false));locations=(LocationManager)getSystemService(LOCATION_SERVICE);NotificationChannel ch=new NotificationChannel("tracking","GPS-opptak",NotificationManager.IMPORTANCE_LOW);getSystemService(NotificationManager.class).createNotificationChannel(ch);}
     private Notification notification(){
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,TrackingService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE);
@@ -40,13 +40,14 @@ public final class TrackingService extends Service implements LocationListener {
         if(!active||file==null)return;
         try{
             Double v=l.hasSpeed()?(double)l.getSpeed():null;
-            TrackEngine.Point p=engine.add(new TrackEngine.Fix(l.getLatitude(),l.getLongitude(),l.getTime(),l.getElapsedRealtimeNanos()/1_000_000,l.hasAccuracy()?l.getAccuracy():Double.POSITIVE_INFINITY,v),SystemClock.elapsedRealtime());
-            if(p!=null){TrackStore.append(file,p);points++;}
-            status=engine.status;speed=engine.speedKmh;getSystemService(NotificationManager.class).notify(1,notification());
+            java.util.List<TrackEngine.Point> accepted=policy.add(new TrackEngine.Fix(l.getLatitude(),l.getLongitude(),l.getTime(),l.getElapsedRealtimeNanos()/1_000_000,l.hasAccuracy()?l.getAccuracy():Double.POSITIVE_INFINITY,v),SystemClock.elapsedRealtime());
+            if(!accepted.isEmpty()){TrackStore.appendAll(file,accepted);points+=accepted.size();}
+            if(getSharedPreferences("state",0).getBoolean("afterDriving",false)!=policy.waitingAfterDriving())getSharedPreferences("state",0).edit().putBoolean("afterDriving",policy.waitingAfterDriving()).apply();
+            status=policy.status;speed=policy.speedKmh;getSystemService(NotificationManager.class).notify(1,notification());
         }catch(Exception e){status="Opptak stoppet – lagring feilet";stopSelf();}
     }
-    @Override public void onProviderDisabled(String provider){engine.pause("GPS er slått av – venter");status=engine.status;speed=null;getSystemService(NotificationManager.class).notify(1,notification());}
-    @Override public void onProviderEnabled(String provider){engine.pause("Venter på GPS");status=engine.status;}
+    @Override public void onProviderDisabled(String provider){policy.pause("GPS er slått av – venter");status=policy.status;speed=null;getSystemService(NotificationManager.class).notify(1,notification());}
+    @Override public void onProviderEnabled(String provider){policy.pause("Venter på GPS");status=policy.status;}
     @Override public void onStatusChanged(String provider,int state,Bundle extras){}
     @Override public void onDestroy(){
         if(locations!=null)locations.removeUpdates(this);active=false;

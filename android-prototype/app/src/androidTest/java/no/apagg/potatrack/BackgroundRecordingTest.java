@@ -28,6 +28,7 @@ public class BackgroundRecordingTest {
         shell("appops set "+context.getPackageName()+" android:mock_location allow");
         LocationManager lm=(LocationManager)context.getSystemService(Context.LOCATION_SERVICE);
         lm.addTestProvider("gps",false,false,false,false,true,true,true,Criteria.POWER_LOW,Criteria.ACCURACY_FINE);lm.setTestProviderEnabled("gps",true);
+        context.getSharedPreferences("state",0).edit().clear().commit();
         for(File f:TrackStore.files(context))assertTrue(f.delete());
         // Two real saved tracks exercise latest+older selection before the new session has points.
         File older=new File(TrackStore.directory(context),"spor-1700000000000.csv"),last=new File(TrackStore.directory(context),"spor-1700000001000.csv");
@@ -36,7 +37,7 @@ public class BackgroundRecordingTest {
         try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)){
             waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&document.getElementById('androidTrackSettings')!==null");
             activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());assertFalse(a.mapPanel.getSettings().getAllowFileAccess());});
-            assertTrue(js(activity,"document.title").contains("0.13.1"));
+            assertTrue(js(activity,"document.title").contains("0.13.2"));
             assertEquals("true",js(activity,"document.body.classList.contains('mobile-layout')&&typeof PotaNative.postMessage==='function'&&typeof Android==='undefined'"));
             assertEquals("true",js(activity,"!document.querySelector('#androidTrackSettings canvas,#androidTrackSettings svg')&&!document.getElementById('androidTrackSettings').textContent.includes('Start nytt spor')"));
             waitJs(activity,"window.potaAndroidTrackState?.ids.length===1&&window.potaAndroidTrackState.ids[0]==='spor-1700000001000.csv'");
@@ -73,7 +74,18 @@ public class BackgroundRecordingTest {
             shell("input keyevent KEYCODE_HOME");shell("input keyevent KEYCODE_SLEEP");
             int first=TrackingService.points;fix(lm,11.00008,1);until(()->TrackingService.points>first);
             int before=TrackingService.points;fix(lm,11.00016,6);assertEquals(before,TrackingService.points);
-            fix(lm,11.00024,1);until(()->TrackingService.points>before);
+            assertTrue(context.getSharedPreferences("state",0).getBoolean("afterDriving",false));
+            // A traffic-light stop must not append even one point.
+            fix(lm,11.00016,0);assertEquals(before,TrackingService.points);
+            long walking=SystemClock.elapsedRealtime();
+            for(int i=0;i<=27;i++){
+                fix(lm,11.00024+i*.00008,1);
+                if(SystemClock.elapsedRealtime()-walking<90_000)assertEquals("Unconfirmed walking must stay buffered",before,TrackingService.points);
+            }
+            until(()->TrackingService.points>before);
+            assertFalse(context.getSharedPreferences("state",0).getBoolean("afterDriving",true));
+            int recordedPoints=TrackingService.points;
+            assertEquals("Buffered beginning must be preserved",11.00024,TrackStore.read(new File(TrackStore.directory(context),recorded)).get(before).lon(),.000001);
             // The notification stop action also turns off map GPS when the app returns.
             context.startService(new Intent(context,TrackingService.class).setAction(TrackingService.STOP));until(()->!TrackingService.active);
             File file=new File(TrackStore.directory(context),recorded);assertTrue(TrackStore.read(file).stream().anyMatch(r->r.segment()==2));
@@ -81,7 +93,7 @@ public class BackgroundRecordingTest {
             shell("input keyevent KEYCODE_WAKEUP");shell("wm dismiss-keyguard");
             shell("am start -n "+new ComponentName(context,MainActivity.class).flattenToString());Thread.sleep(500);
             assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED,activity.getState());
-            waitJs(activity,"gpsWatchId===null&&window.potaAndroidTrackState?.tracks===2&&window.potaAndroidTrackState.points===4&&window.potaAndroidTrackState.segments===3");
+            waitJs(activity,"gpsWatchId===null&&window.potaAndroidTrackState?.tracks===2&&window.potaAndroidTrackState.points==="+(recordedPoints+1)+"&&window.potaAndroidTrackState.segments===3");
             // GPS on/off ends a new empty recording while leaving the latest saved track visible.
             lm.setTestProviderEnabled("gps",false);
             js(activity,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);
@@ -89,7 +101,7 @@ public class BackgroundRecordingTest {
             js(activity,"document.getElementById('mobileLocate').click();true");until(()->!TrackingService.active);
             waitJs(activity,"gpsWatchId===null&&window.potaAndroidTrackState?.tracks===2&&window.potaAndroidTrackState.ids.includes('"+recorded+"')");
             activity.onActivity(a->{a.mapPanel.render(true);assertEquals(android.view.View.VISIBLE,a.mapPanel.getWindowVisibility());assertTrue(a.mapPanel.getHeight()>200);});
-            waitJs(activity,"map.getZoom()>=16&&map.getCenter().distanceTo([59,11.0002])<150");
+            waitJs(activity,"map.getZoom()>=15&&map.getCenter().distanceTo([59,11.0012])<200");
             Thread.sleep(1000);shell("screencap -p /sdcard/Download/pota-map-test.png");
             js(activity,"document.getElementById('mobileSettings').click();document.getElementById('androidTrackSettings').open=true;document.getElementById('mobilePanelContent').scrollTop=0;true");
             assertEquals("true",js(activity,"document.getElementById('infoPanel').dataset.mobileView==='settings'&&!document.getElementById('mobileSettingsContent').hidden&&document.getElementById('androidTrackSettings').getBoundingClientRect().height>100"));
