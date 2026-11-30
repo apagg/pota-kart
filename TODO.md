@@ -50,7 +50,7 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 
 ## Android 0.13.0
 0.13.0 har grønne PC-/mobil-/Android-kontroller og test-APK er levert.
-- [ ] Brukertest 0.13.1: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
+- [ ] Brukertest 0.13.2: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
 - [ ] Avtal permanent APK-signering før ordinære oppdateringer/distribusjon.
 
 
@@ -64,5 +64,5 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 ## Android 0.13.2 – trafikkstopp
 - [x] Godkjent 90 sekunders bekreftelse med bevegelse etter kjøring og midlertidige punkter som tas med ved bekreftet gange.
 - [x] Implementert ventefilter, samlet lagring av bekreftede punkter og husket bekreftelseskrav ved GPS av/på.
-- [ ] Fullfør enhetstester/lint, Android-emulator og PC-/mobilkontroller; lever ny APK/ZIP etter grønne resultater.
+- [x] Elleve enhetstester/lint, Android-emulator og PC-/mobilkontroller bestått; APK/ZIP 0.13.2 gjort tilgjengelig, se STATUS.
 - [ ] Brukertest trafikklys/kryss, overgang fra bil til gange, langsom kø og batteribruk på fysisk telefon.
