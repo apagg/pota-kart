@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.4** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.5 under verifisering** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -361,4 +361,4 @@ Oppgraderingsprøven bygger en upublisert fixture med ett lavere versionCode fra
 
 
 ## Avtalt 0.13.5 – daglige parkdata
-Brukeren har godkjent daglig kontroll av parkkatalog og verifiserte parkgrenser i Android mens appen er i bruk. Katalog/grenser skal publiseres samlet med versjon/kontrollsummer, bare endrede filer lastes ned, og forrige fungerende datasett beholdes ved feil/frakobling. Godkjente kyststier og brukerredigerte data skal bevares. Åpne kartøkter bruker én fast dataversjon; en ny versjon tas samlet i bruk når kartet åpnes igjen. Bakgrunnskart og brukerens GPS-spor inngår ikke i dette datasettet. Felles versjon økes til 0.13.5, fortsatt develop. En GitHub-dagsjobb må registreres på standardgrenen for å kjøre på tidsplan; en isolert scheduler-fil på main må avklares før aktivering.
+Brukeren har godkjent daglig kontroll av parkkatalog og verifiserte parkgrenser i Android mens appen er i bruk. Katalog/grenser skal publiseres samlet med versjon/kontrollsummer, bare endrede filer lastes ned, og forrige fungerende datasett beholdes ved feil/frakobling. Godkjente kyststier og brukerredigerte data skal bevares. Åpne kartøkter bruker én fast dataversjon; en ny versjon tas samlet i bruk når kartet åpnes igjen. Bakgrunnskart og brukerens GPS-spor inngår ikke i dette datasettet. Felles versjon økes til 0.13.5, fortsatt develop. En GitHub-dagsjobb må registreres på standardgrenen for å kjøre på tidsplan; Brukeren har uttrykkelig godkjent at bare `.github/workflows/park-data-update.yml` legges på main for dagsplanen; jobben sjekker ut/publiserer utelukkende develop. Aktivering gjøres etter grønn prøve.

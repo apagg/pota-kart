@@ -10,6 +10,8 @@ on:
       - '*.html'
       - '*.css'
       - 'scripts/update-geometries.py'
+      - 'scripts/park-dataset.py'
+      - 'scripts/test-park-dataset.py'
       - 'scripts/test-geometries.py'
       - 'scripts/test-atlas.cjs'
       - 'scripts/test-gps-compass.cjs'
@@ -60,6 +62,7 @@ jobs:
       - name: Validate cached geometry and JavaScript
         working-directory: candidate
         run: |
+          python3 scripts/test-park-dataset.py
           python3 scripts/test-geometries.py
           python3 scripts/test-oslofjorden-coast.py
           node --check diagnostics.js

@@ -1,4 +1,4 @@
-// POTA Kart 0.13.4 bootstrap loader
+// POTA Kart 0.13.5 bootstrap loader
 (async()=>{
   const load=src=>new Promise((resolve,reject)=>{
     const s=document.createElement('script');

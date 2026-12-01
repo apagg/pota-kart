@@ -2,7 +2,7 @@
 Generated files stay in Android's ignored build directory. Basemap tiles stay online.
 """
 from pathlib import Path
-import concurrent.futures, hashlib, re, shutil, urllib.request
+import concurrent.futures, hashlib, re, shutil, urllib.request, importlib.util, json, tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'android-prototype/app/build'
 DEST = BUILD / 'generated/map-assets/web'
@@ -47,6 +47,11 @@ def main():
         if name=='index.html':s=s.replace('</body>','<script src="android-tracks.js"></script>\n</body>')
         file.write_text(s)
     shutil.copyfile(ROOT/'android-prototype/map-overlay.js',DEST/'android-tracks.js')
+    spec=importlib.util.spec_from_file_location('park_dataset',ROOT/'scripts/park-dataset.py')
+    dataset=importlib.util.module_from_spec(spec);spec.loader.exec_module(dataset)
+    with tempfile.TemporaryDirectory() as tmp:
+        manifest=dataset.build(ROOT,Path(tmp))
+    (DEST/'bundled-dataset.json').write_text(json.dumps(manifest,separators=(',',':')))
     version=(ROOT/'VERSION').read_text().strip()
     assert re.fullmatch(r'\d+\.\d+\.\d+',version)
     assert ('POTA Kart '+version) in (DEST/'index.html').read_text()

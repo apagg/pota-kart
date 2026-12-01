@@ -34,10 +34,10 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 tasks.register('prepareMapAssets', Exec) {
-    inputs.files(fileTree(rootProject.projectDir.parentFile) { include '*.js', '*.css', 'index.html', 'manifest.webmanifest', 'VERSION', 'data/**', 'android-prototype/map-overlay.js', 'scripts/prepare-android-assets.py' })
+    inputs.files(fileTree(rootProject.projectDir.parentFile) { include '*.js', '*.css', 'index.html', 'manifest.webmanifest', 'VERSION', 'data/**', 'android-prototype/map-overlay.js', 'scripts/prepare-android-assets.py', 'scripts/park-dataset.py' })
     outputs.dir layout.buildDirectory.dir('generated/map-assets')
     workingDir rootProject.projectDir.parentFile
-    commandLine 'python3', 'scripts/prepare-android-assets.py'
+    commandLine 'python3', 'scripts/prepare-android-assets.py', 'scripts/park-dataset.py'
 }
 tasks.named('preBuild').configure { dependsOn 'prepareMapAssets' }
 dependencies {

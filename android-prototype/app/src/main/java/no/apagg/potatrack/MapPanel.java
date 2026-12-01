@@ -25,15 +25,27 @@ final class MapPanel extends WebView {
     private String permissionOrigin,signature="";
     private boolean dead,fitPending;
     private int generation;
+    private volatile ParkDataStore.Snapshot dataset;
+    private volatile String restoreState="null";
     private final Map<String,String> rowStamps=new HashMap<>();
     private final Map<String,List<TrackStore.Row>> rowCache=new HashMap<>();
     MapPanel(MainActivity activity){
-        super(activity);owner=activity;setContentDescription("POTA-kart");
-        WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(activity)).build();
+        super(activity);owner=activity;dataset=owner.dataStore==null?null:owner.dataStore.snapshot();if(dataset!=null)owner.dataStore.pin(dataset);setContentDescription("POTA-kart");
+        WebViewAssetLoader loader=new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/web/data/",path->dataset==null?null:owner.dataStore.open(dataset,path))
+            .addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(activity)).build();
         WebSettings s=getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setGeolocationEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setJavaScriptCanOpenWindowsAutomatically(false);
         setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
-                Uri u=request.getUrl();WebResourceResponse local=loader.shouldInterceptRequest(u);
+                Uri u=request.getUrl();
+                if(URL.equals(u.toString()))try{
+                    String html;try(InputStream input=owner.getAssets().open("web/index.html");ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buffer=new byte[8192];int n;while((n=input.read(buffer))!=-1)out.write(buffer,0,n);html=new String(out.toByteArray(),java.nio.charset.StandardCharsets.UTF_8);}
+                    String version=dataset==null?"bundled":dataset.version;
+                    String boot="<script>window.potaDatasetVersion="+JSONObject.quote(version)+";window.potaDatasetRestoreState="+restoreState+";(()=>{const f=window.fetch.bind(window);window.fetch=(x,o)=>{const u=new URL(typeof x==='string'?x:x.url,location.href);if(u.origin===location.origin&&u.pathname.startsWith('/assets/web/data/')){u.searchParams.set('dataset',window.potaDatasetVersion);return f(u.href,o)}return f(x,o)}})();</script>";
+                    html=html.replace("<head>","<head>"+boot);
+                    return new WebResourceResponse("text/html","UTF-8",200,"OK",Map.of("Cache-Control","no-store"),new ByteArrayInputStream(html.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                }catch(IOException e){return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));}
+                WebResourceResponse local=loader.shouldInterceptRequest(u);
                 // Never send a missing private asset path to a remote server.
                 if(local==null&&"appassets.androidplatform.net".equals(u.getHost()))return new WebResourceResponse("text/plain","UTF-8",404,"Not found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
                 return local;
@@ -65,6 +77,15 @@ final class MapPanel extends WebView {
         }else owner.message("Oppdater Android System WebView for automatisk sporopptak.");
         loadUrl(URL);
     }
+    void useLatestParkData(){
+        if(dead||owner.dataStore==null)return;
+        ParkDataStore.Snapshot next=owner.dataStore.snapshot();if(dataset!=null&&next.version.equals(dataset.version))return;
+        evaluateJavascript("window.potaAndroidCaptureDatasetState ? window.potaAndroidCaptureDatasetState() : null",state->{
+            if(dead)return;
+            restoreState=state!=null&&state.length()<262144?state.replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026"):"null";
+            generation++;signature="";stopLoading();dataset=next;owner.dataStore.pin(next);loadUrl(URL);
+        });
+    }
     void replyLocationPermission(){if(permission!=null){boolean allowed=owner.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||owner.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;permission.invoke(permissionOrigin,allowed,false);permission=null;}}
     void invalidateTracks(){signature="";}
     void stopGps(String reason){
@@ -81,6 +102,7 @@ final class MapPanel extends WebView {
         String status=TrackingService.status;Double speed=TrackingService.speed;int count=TrackingService.points;
         StringBuilder key=new StringBuilder(selected.toString()).append(optionsToken).append(allSpeeds).append(autoStop).append(gpsToken).append(gps).append(active).append(status).append(speed).append(count);
         for(File f:files)key.append('|').append(stamp(f));
+        String dataStatus=owner.dataStore==null?"Parkdata som fulgte appen":owner.dataStore.status(dataset);key.append(dataStatus);
         String next=key.toString();if(next.equals(signature)&&!fitPending)return;signature=next;int request=++generation;
         io.execute(()->{
             try{
@@ -97,7 +119,7 @@ final class MapPanel extends WebView {
                     catalog.put(new JSONObject().put("id",id).put("time",Long.parseLong(id.substring(5,id.length()-4))).put("points",rows.size()).put("latest",last).put("active",recording).put("selected",visible));
                     if(visible&&!rows.isEmpty())tracks.put(track(f,rows,last));
                 }
-                JSONObject data=new JSONObject().put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("optionsToken",optionsToken).put("options",new JSONObject().put("recordAllSpeeds",allSpeeds).put("autoStop",autoStop)).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
+                JSONObject data=new JSONObject().put("parkDataStatus",dataStatus).put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("optionsToken",optionsToken).put("options",new JSONObject().put("recordAllSpeeds",allSpeeds).put("autoStop",autoStop)).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
                 post(()->{
                     if(dead||request!=generation)return;
                     try{

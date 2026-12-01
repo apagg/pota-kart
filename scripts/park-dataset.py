@@ -41,13 +41,16 @@ def validate(root):
 def build(root=ROOT,output=None):
  validate(root);output=output or root/'park-data';objects=output/'objects';objects.mkdir(parents=True,exist_ok=True);entries={}
  for p in files(root):
+  relative=p.relative_to(root/'data').as_posix()
+  if not re.fullmatch(r'(?:pota-(?:NO|SE)\.json|(?:geometries|coastal|hvaler|kulturminner)/[A-Za-z0-9_-]+\.(?:json|geojson))',relative):raise ValueError('Unsupported dataset path')
   raw=p.read_bytes();json.loads(raw);sha=digest(raw);blob=gzip.compress(raw,compresslevel=6,mtime=0)
   if len(raw)>64*1024*1024:raise ValueError('Dataset file too large')
   target=objects/(sha+'.gz')
   if not target.exists():target.write_bytes(blob)
+  else:blob=target.read_bytes()
   entries[p.relative_to(root/'data').as_posix()]={'sha256':sha,'size':len(raw),'compressedSize':len(blob)}
  if not REQUIRED<=entries.keys():raise ValueError('Missing mandatory files')
- version=digest(json.dumps(entries,sort_keys=True,separators=(',',':')).encode())
+ version=digest(''.join(path+'\t'+m['sha256']+'\t'+str(m['size'])+'\n' for path,m in sorted(entries.items())).encode())
  manifest=dict(schemaVersion=1,version=version,publishedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),files=entries)
  # Keep the timestamp stable if all data bytes are unchanged.
  old=output/'manifest.json'

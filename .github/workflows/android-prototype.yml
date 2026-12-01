@@ -2,7 +2,7 @@ name: Android POTA Kart
 on:
   push:
     branches: ['develop']
-    paths: ['android-prototype/**', 'scripts/prepare-android-assets.py', 'scripts/prepare-android-signing.py', 'VERSION', '*.js', '*.css', '*.html', 'data/**', '.github/workflows/android-prototype.yml']
+    paths: ['android-prototype/**', 'scripts/prepare-android-assets.py', 'scripts/park-dataset.py', 'scripts/prepare-android-signing.py', 'VERSION', '*.js', '*.css', '*.html', 'data/**', '.github/workflows/android-prototype.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,12 +30,12 @@ jobs:
         env:
           POTA_ANDROID_SIGNING: ${{ secrets.POTA_ANDROID_SIGNING }}
         run: |
-          test -n "$POTA_ANDROID_SIGNING" || { echo 'Set the private POTA_ANDROID_SIGNING repository secret before publishing 0.13.4.'; exit 1; }
+          test -n "$POTA_ANDROID_SIGNING" || { echo 'Set the private POTA_ANDROID_SIGNING repository secret before publishing.'; exit 1; }
           python3 scripts/prepare-android-signing.py
       - name: Build signed upgrade fixture and final release
         run: |
-          gradle -p android-prototype -PpotaUpgradeFixture :app:assembleRelease --stacktrace
-          cp android-prototype/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/pota-upgrade-fixture.apk"
+          curl --fail --location --retry 2 --output "$RUNNER_TEMP/pota-upgrade-fixture.apk" https://github.com/apagg/pota-kart/releases/download/v0.13.4-develop/pota-kart-0.13.4.apk
+          echo "5427ac7fb387ac7e263e59093480aec29bb981a25ad36e99f57831916230128a  $RUNNER_TEMP/pota-upgrade-fixture.apk" | sha256sum --check
           gradle -p android-prototype -PpotaReleaseTest :app:assembleRelease :app:assembleReleaseAndroidTest :app:lintRelease --stacktrace
           cp android-prototype/app/build/outputs/apk/release/app-release.apk pota-kart-${{ env.POTA_VERSION }}.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs pota-kart-${{ env.POTA_VERSION }}.apk > release-certificate.txt

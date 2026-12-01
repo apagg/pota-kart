@@ -26,7 +26,7 @@ public class GpsOptionsTest {
     void homeAndSleep() throws Exception {shell("input keyevent KEYCODE_HOME");shell("input keyevent KEYCODE_SLEEP");}
     void wake() throws Exception {shell("input keyevent KEYCODE_WAKEUP");shell("wm dismiss-keyguard");shell("am start -n "+new ComponentName(context,MainActivity.class).flattenToString());}
     @Before public void prepare() throws Exception {
-        shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_COARSE_LOCATION");shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_FINE_LOCATION");
+        context.getSharedPreferences("park-data-check",0).edit().putString("day",java.time.LocalDate.now().toString()).commit();shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_COARSE_LOCATION");shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_FINE_LOCATION");
         if(Build.VERSION.SDK_INT>=33)shell("pm grant "+context.getPackageName()+" android.permission.POST_NOTIFICATIONS");
         shell("appops set "+context.getPackageName()+" android:mock_location allow");
         TrackSettings.prefs(context).edit().clear().commit();context.getSharedPreferences("state",0).edit().clear().commit();

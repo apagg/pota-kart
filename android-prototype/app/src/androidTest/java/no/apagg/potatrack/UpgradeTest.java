@@ -27,6 +27,7 @@ public class UpgradeTest {
     @Test public void seed() throws Exception {
         Assume.assumeTrue("seed".equals(InstrumentationRegistry.getArguments().getString("upgradePhase")));
         assertEquals(BuildConfig.VERSION_CODE-1,context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode());
+        context.getSharedPreferences("park-data-check",0).edit().putString("day",java.time.LocalDate.now().toString()).commit();
         // Match the other instrumented tests: do not leave the startup location dialog open.
         helper.shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_COARSE_LOCATION");
         helper.shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_FINE_LOCATION");

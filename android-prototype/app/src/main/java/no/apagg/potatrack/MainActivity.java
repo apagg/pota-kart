@@ -15,6 +15,9 @@ import java.util.*;
 /** The map is the only screen. Recording follows its GPS switch, not map following. */
 public final class MainActivity extends Activity {
     MapPanel mapPanel;
+    ParkDataStore dataStore;
+    private boolean resumed,hadDataNetwork;
+    private long dataCheckAt;
     private FrameLayout host;
     private File exporting;
     String gpsToken="",optionsToken="";
@@ -25,6 +28,7 @@ public final class MainActivity extends Activity {
         if(TrackingService.active){sawService=true;starting=false;}
         else if(sawService){gpsWanted=false;sawService=false;}
         if(mapPanel!=null)mapPanel.render(false);
+        if(android.os.SystemClock.elapsedRealtime()>=dataCheckAt){dataCheckAt=android.os.SystemClock.elapsedRealtime()+60000;checkParkData();}
         handler.postDelayed(this,1000);
     }};
     @Override public void onCreate(Bundle b){
@@ -40,7 +44,16 @@ public final class MainActivity extends Activity {
         if(b!=null){String n=b.getString("exporting");if(validName(n))exporting=new File(TrackStore.directory(this),n);}
         host=new FrameLayout(this);host.setBackgroundColor(Color.rgb(247,249,252));
         host.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
+        try{dataStore=ParkDataStore.get(this);}catch(IOException e){message("Parkdata fra appen brukes – kunne ikke åpne oppdateringslager");}
         mapPanel=new MapPanel(this);host.addView(mapPanel,new FrameLayout.LayoutParams(-1,-1));setContentView(host);TrackingService.addStopListener(gpsStopped);
+    }
+    private void checkParkData(){
+        if(!resumed||dataStore==null)return;
+        android.net.ConnectivityManager manager=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+        android.net.NetworkCapabilities caps=manager.getNetworkCapabilities(manager.getActiveNetwork());
+        if(caps==null||!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)||!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)){hadDataNetwork=false;return;}
+        if(!hadDataNetwork){dataStore.networkAvailable();hadDataNetwork=true;}
+        dataStore.checkAsync(()->runOnUiThread(()->{if(!isDestroyed()){mapPanel.invalidateTracks();mapPanel.render(false);}}));
     }
     boolean gpsEnabled(){return gpsWanted;}
     Set<String> selectedTracks(){return new HashSet<>(getSharedPreferences("tracks",0).getStringSet("visible",Collections.emptySet()));}
@@ -107,7 +120,7 @@ public final class MainActivity extends Activity {
         exporting=null;
     }
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(exporting!=null)b.putString("exporting",exporting.getName());}
-    @Override protected void onResume(){super.onResume();if(mapPanel!=null)mapPanel.onResume();handler.removeCallbacks(tick);handler.post(tick);}
-    @Override protected void onPause(){handler.removeCallbacks(tick);if(mapPanel!=null)mapPanel.onPause();super.onPause();}
+    @Override protected void onResume(){super.onResume();resumed=true;dataCheckAt=0;if(mapPanel!=null)mapPanel.useLatestParkData();if(mapPanel!=null)mapPanel.onResume();handler.removeCallbacks(tick);handler.post(tick);}
+    @Override protected void onPause(){resumed=false;handler.removeCallbacks(tick);if(mapPanel!=null)mapPanel.onPause();super.onPause();}
     @Override protected void onDestroy(){TrackingService.removeStopListener(gpsStopped);handler.removeCallbacksAndMessages(null);if(mapPanel!=null){host.removeView(mapPanel);mapPanel.destroy();}super.onDestroy();}
 }

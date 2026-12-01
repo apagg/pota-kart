@@ -1,12 +1,12 @@
-# POTA Kart 0.13.4 for Android
+# POTA Kart 0.13.5 for Android
 
 Felles versjonsnummer med webkartet fra `VERSION`. Hovedkartet på main står på 0.12.8. Android 8.0+ med oppdatert Android System WebView.
 
 ## Installering
 
-Last ned `pota-kart-0.13.4.apk` fra den grønne **Android POTA Kart**-kjøringen. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
+Last ned `pota-kart-0.13.5.apk` fra den grønne **Android POTA Kart**-kjøringen. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
 
-Fra 0.13.4 bruker publiserte APK-er én fast privat signeringsnøkkel og samme app-ID. Senere versjoner kan installeres som **Oppdater**, med lokale spor og innstillinger bevart. Tidligere debug-nøkler ble ikke bevart i byggevedlegg; privatnøkkelen kan ikke gjenopprettes fra APK. Overgangen fra 0.13.3 kan derfor kreve én siste avinstallering. **Eksporter gamle spor først.**
+Fra 0.13.5 bruker publiserte APK-er én fast privat signeringsnøkkel og samme app-ID. Senere versjoner kan installeres som **Oppdater**, med lokale spor og innstillinger bevart. Tidligere debug-nøkler ble ikke bevart i byggevedlegg; privatnøkkelen kan ikke gjenopprettes fra APK. Overgangen fra 0.13.3 kan derfor kreve én siste avinstallering. **Eksporter gamle spor først.**
 
 Under **Innstillinger**: Bruker → Kart → Kartfarger → Spor → Hjelp. Bakgrunnskart ligger under Kart; tegnforklaringen ligger under Hjelp. Karttypeknappen åpner Kart.
 
@@ -49,3 +49,12 @@ WebView bruker lokal HTTPS via WebViewAssetLoader, uten filtilgang. AndroidX Web
 Repository-secret **POTA_ANDROID_SIGNING** inneholder privat JSON med feltene `keystore` (base64 PKCS12), `storePassword`, `keyPassword` og `alias`. Bevar den private sikkerhetskopien utenfor det offentlige repoet. Ingen private nøkler eller passord følger APK, rapporter eller GitHub-utgivelsen. Det offentlige sertifikatets SHA256 ligger i `signing-certificate.sha256`; workflowen avviser feil nøkkel og bruker aldri tilfeldig debug-signering som reserve for release.
 
 `prepare-android-signing.py` skriver nøkkelen i runnerens private midlertidige mappe og maskerer hemmelighetene. Release og oppgraderingsfixture signeres med samme nøkkel. Fixture har kun ett lavere versionCode, bygget fra samme kode; den publiseres ikke. Emulatoren legger inn CSV-spor, synlighetsvalg, farts-/GPS-valg, kallesignal, kartfarge og bakgrunnskart. Den installerer den endelige APK-en med `adb install -r` uten avinstallering mellom seed/verify, og kontrollerer at data og brukerfelter er bevart. Dette tester fremtidig oppdateringsmekanisme, ikke kompatibilitet med den gamle midlertidige debug-nøkkelen.
+
+
+## Daglige parkdata i 0.13.5
+
+Appen sjekker datamanifestet ved første bruk hver lokal kalenderdag og mens den er i forgrunnen over et døgnskifte. Den laster bare ned nye innholdsfiler, kontrollerer filstørrelse/SHA256 og aktiverer hele datasettet atomisk. Avbrudd, feil kontrollsum, ukjent format eller manglende nett beholder siste komplette datasett. APK-ens medfølgende data er reserve. Mislykkede nettoppdateringer har 15 minutters retry-avstand; observert nettretur åpner for et nytt forsøk.
+
+En åpen kartøkt bruker ett fast datasett. Ved neste åpning/retur til appen tas nye data samlet i bruk med gjenopprettet utsnitt, utvalg og GPS-følgestatus; native opptak fortsetter. Innstillinger → Kart viser brukt data og siste kontroll. Et bakgrunnsopptak alene starter ikke datanedlasting. Bakgrunnskart og egne spor inngår ikke i oppdateringen. Objektbufferen beholder aktivt, forrige og eventuelt fortsatt vist datasett.
+
+Oppgraderingsprøven bruker den publiserte, SHA256-verifiserte 0.13.4-APK-en som seed, deretter installeres 0.13.5 med samme faste nøkkel uten avinstallering. Serverjobben og Android-cachen har egne prøver av dataversjon, filbytte, avbrudd, feil, omstart, gammel kartøkt og videreført GPS-opptak.

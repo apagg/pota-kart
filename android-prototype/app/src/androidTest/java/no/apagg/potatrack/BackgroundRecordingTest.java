@@ -22,7 +22,7 @@ public class BackgroundRecordingTest {
     void waitJs(ActivityScenario<MainActivity> activity,String script) throws Exception {long end=SystemClock.elapsedRealtime()+90000;while(SystemClock.elapsedRealtime()<end){if("true".equals(js(activity,script)))return;Thread.sleep(500);}fail("Map condition timed out: "+script);}
     void fix(LocationManager lm,double lon,float speed) throws Exception {Location l=new Location("gps");l.setLatitude(59);l.setLongitude(lon);l.setAccuracy(3);l.setSpeed(speed);l.setTime(System.currentTimeMillis());l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());lm.setTestProviderLocation("gps",l);Thread.sleep(3500);}
     @Test public void recordsWithScreenOffPausesAndExports() throws Exception {
-        shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_COARSE_LOCATION");
+        context.getSharedPreferences("park-data-check",0).edit().putString("day",java.time.LocalDate.now().toString()).commit();shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_COARSE_LOCATION");
         shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_FINE_LOCATION");
         if(Build.VERSION.SDK_INT>=33)shell("pm grant "+context.getPackageName()+" android.permission.POST_NOTIFICATIONS");
         shell("appops set "+context.getPackageName()+" android:mock_location allow");
@@ -38,7 +38,7 @@ public class BackgroundRecordingTest {
         try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)){
             waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&document.getElementById('androidTrackSettings')!==null");
             activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());assertFalse(a.mapPanel.getSettings().getAllowFileAccess());});
-            assertTrue(js(activity,"document.title").contains("0.13.4"));
+            assertTrue(js(activity,"document.title").contains("0.13.5"));
             js(activity,"document.getElementById('mobileSettings').click();true");
             assertEquals("\"Bruker|Kart|Kartfarger|Spor|Hjelp\"",js(activity,"Array.from(document.querySelectorAll('#mobileSettingsContent details > summary')).map(x=>x.textContent.trim()).join('|')"));
             assertEquals("true",js(activity,"document.querySelector('#mapSettings #baseMapSelect')!==null&&document.querySelector('#desktopHelp .mapkey')!==null&&!document.getElementById('mapSettings').open"));

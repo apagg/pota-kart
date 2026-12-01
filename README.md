@@ -1,18 +1,18 @@
-# POTA Kart 0.13.4
+# POTA Kart 0.13.5
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
 
-## Android – direkte nedlasting
+## Android 0.13.5 – under verifisering
 
-[Last ned POTA Kart 0.13.4 som APK](https://github.com/apagg/pota-kart/releases/download/v0.13.4-develop/pota-kart-0.13.4.apk). Signert testutgave fra develop, med fast nøkkel for videre oppdateringer. [Testutgivelse og SHA256](https://github.com/apagg/pota-kart/releases/tag/v0.13.4-develop).
+Daglig oppdatering av parkkatalog og verifiserte grenser fra et samlet datasett i develop. Endrede filer lastes ned i forgrunnen og lagres med kontrollsummer. Åpne kartøkter beholder én dataversjon; nye data tas i bruk ved neste åpning av kartet, med bevart kartutsnitt, utvalg og native GPS-opptak. Status vises under Kart. Siste fungerende datasett og APK-data brukes ved feil/frakobling. Godkjente spesialstier bevares.
 
-Overgangen fra gammel debug-signert 0.13.3 kan kreve én siste avinstallering: eksporter spor først. Fra 0.13.4 bruker senere APK-er samme nøkkel og beholder lokale data ved Oppdater.
+Ingen 0.13.5-APK er levert ennå. [Siste leverte 0.13.4](https://github.com/apagg/pota-kart/releases/download/v0.13.4-develop/pota-kart-0.13.4.apk).
 
-## Innstillinger i 0.13.4
+## Innstillinger i 0.13.5
 
 **Bruker** har kallesignaler. **Kart** har land, bakgrunnskart, visning og flervalg. **Kartfarger** og **Spor** beholder funksjonene sine. Tegnforklaringen ligger under **Hjelp**. Karttypeknappen åpner Kart-seksjonen.
 
-0.13.4 bygges med en fast privat signeringsnøkkel, slik at senere oppdateringer bevarer lokale data. Overgangen fra eldre debug-signerte APK-er kan kreve én siste avinstallering; eksporter spor først. Se Android README for oppsett og verifikasjon.
+0.13.5 bygges med en fast privat signeringsnøkkel, slik at senere oppdateringer bevarer lokale data. Overgangen fra eldre debug-signerte APK-er kan kreve én siste avinstallering; eksporter spor først. Se Android README for oppsett og verifikasjon.
 
 ## Versjon 0.13.3 – 2026-12-01 (develop)
 
