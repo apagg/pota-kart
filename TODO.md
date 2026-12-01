@@ -50,8 +50,8 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 
 ## Android 0.13.0
 0.13.0 har grønne PC-/mobil-/Android-kontroller og test-APK er levert.
-- [ ] Brukertest 0.13.4: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
-- Fast APK-signering er godkjent for neste versjon 0.13.4; se oppgavene nedenfor.
+- [ ] Brukertest 0.13.5: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
+- Fast APK-signering er innført fra 0.13.4; oppgradering fra publisert 0.13.4 til 0.13.5 er verifisert.
 
 
 ## Android 0.13.1 – godkjent 2026-11-30
@@ -93,9 +93,6 @@ Godkjent for neste versjon 2026-12-01; implementert og verifisert i 0.13.4. Fast
 - [x] Ved APK-levering: oppdater publisher til signert filnavn uten -debug og bruk siste grønne Android-run-ID. 0.13.4-APK er levert som GitHub-prerelease.
 
 
-## 0.13.5 – godkjent daglig katalog og parkgrenser
-- [ ] Publiser/test samlet verifisert datasett fra develop med bevarte spesialstier.
-- [ ] Android: daglig kontroll i forgrunnen, varig cache, kontrollsummer, atomisk aktivering og fallback.
-- [ ] Vis kontroll-/publiseringstid under Kart og behold kart/GPS/utvalg ved ny kartøkt.
-- [x] Avklar og aktiver isolert daglig scheduler på GitHubs standardgren; app/data forblir develop.
-- [ ] Full PC-/mobil-/Android-CI, faktisk oppgradering fra publisert 0.13.4 og direkte signert APK.
+## 0.13.5 – daglig katalog og parkgrenser (levert)
+Samlet datasett, bevarte spesialstier, Android-cache/kontrollsummer/fallback, datastatus under Kart, PC-/mobil-/Android-kontroller og faktisk oppgradering fra publisert 0.13.4 er fullført. Direkte signert APK og godkjent scheduler på main er publisert; se STATUS.
+- [ ] Brukertest på fysisk telefon: daglig kontroll/nettretur, bruk uten nett og nye parkdata ved neste åpning, med spor og kartvalg bevart.

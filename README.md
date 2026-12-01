@@ -2,17 +2,17 @@
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
 
-## Android 0.13.5 – under verifisering
+## Android 0.13.5 – 2026-12-01 (develop)
 
 Daglig oppdatering av parkkatalog og verifiserte grenser fra et samlet datasett i develop. Endrede filer lastes ned i forgrunnen og lagres med kontrollsummer. Åpne kartøkter beholder én dataversjon; nye data tas i bruk ved neste åpning av kartet, med bevart kartutsnitt, utvalg og native GPS-opptak. Status vises under Kart. Siste fungerende datasett og APK-data brukes ved feil/frakobling. Godkjente spesialstier bevares.
 
-Ingen 0.13.5-APK er levert ennå. [Siste leverte 0.13.4](https://github.com/apagg/pota-kart/releases/download/v0.13.4-develop/pota-kart-0.13.4.apk).
+[Last ned 0.13.5 APK direkte fra GitHub](https://github.com/apagg/pota-kart/releases/download/v0.13.5-develop/pota-kart-0.13.5.apk). Installer som **Oppdater** over 0.13.4; spor og innstillinger bevares. Android-, PC-/mobil- og datasettkontroller er grønne. Stabil main-rot er fortsatt 0.12.8; bare godkjent dagsplan er aktivert der.
 
-## Innstillinger i 0.13.5
+## Innstillinger fra 0.13.4
 
 **Bruker** har kallesignaler. **Kart** har land, bakgrunnskart, visning og flervalg. **Kartfarger** og **Spor** beholder funksjonene sine. Tegnforklaringen ligger under **Hjelp**. Karttypeknappen åpner Kart-seksjonen.
 
-0.13.5 bygges med en fast privat signeringsnøkkel, slik at senere oppdateringer bevarer lokale data. Overgangen fra eldre debug-signerte APK-er kan kreve én siste avinstallering; eksporter spor først. Se Android README for oppsett og verifikasjon.
+Fra 0.13.4 bygges APK-er med en fast privat signeringsnøkkel, slik at senere oppdateringer bevarer lokale data. Overgangen fra eldre debug-signerte APK-er kan kreve én siste avinstallering; eksporter spor først. Se Android README for oppsett og verifikasjon.
 
 ## Versjon 0.13.3 – 2026-12-01 (develop)
 

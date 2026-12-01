@@ -1,5 +1,12 @@
 # POTA-kart – dokumentasjonshistorikk
 
+## 2026-12-01 – 0.13.5 levert med daglige parkdata
+Android har daglig foreground-kontroll av samlet katalog/grensedatasett, vedvarende hashkontrollert cache og atomisk aktivering med offline-reserve. Ny kartøkt gjenoppretter utsnitt/utvalg/følging uten å stoppe native spor. Serveren oppdaterer POTA NO/SE, offisielle atlasgrenser og Riksantikvarens verifiserte kulturminner, med vern av godkjente stier. Kun scheduler-filen er godkjent og oppdatert på main; den jobber utelukkende mot develop. Stabil rootmain er 0.12.8.
+
+App 0e5dac7d6452f39da88989645a069830a0ae5f62: Android 46742881947 og web 46742881936 besto. Datapipeline 46745868710 besto og publiserte 2833cdb980461f21757483009eeff15fe0e9598f. Pages 46746630240 besto. Faktisk publisert 0.13.4 ble oppgradert med install-r til 0.13.5, med spor, native valg, WebView-innstillinger og tillatelse bevart. Åtte datatester dekker protokollfeil, nettretur, omstart og fortsatt GPS under bytte. Cacheadresser ble versjonert for å unngå gammel kartkode etter oppgradering.
+
+Publisher 46746743168 besto og leverte original APK uten nytt bygg som v0.13.5-develop; anonym nedlasting er byte-identisk. 27602644 byte, SHA256 1028500040ee851d5f67b0bae84ee67da1d8f27c712ece58301ff8fa69bd07c8. Fysisk telefon-/batteritest gjenstår. Detaljer og direkte APK i STATUS.
+
 ## 2026-12-01 – 0.13.4 levert med fast signering og ryddige innstillinger
 Bruker, Kart (inkludert bakgrunnskart), Kartfarger, Spor og Hjelp med tegnforklaring er implementert. Web/PC/mobil Verify 46692723752 og Pages 46693507373 besto. Android 46703521821 ved 12ba03e078cac8b206a32d736161783b937f38d9 besto 19 enhetstester, lint/bygg, tre GPS-/UI-prøver og signert install-r-oppgradering med bevarte spor, valg og WebView-data. Seed fikk eksplisitt posisjonstillatelse som de øvrige Android-testene; testoppryddingen håndterer allerede fjernet instrumenteringspakke. En tidligere kjøring ble erstattet etter Maven Central HTTP 429. Ingen produksjonskode ble endret i disse testrettingene.
 

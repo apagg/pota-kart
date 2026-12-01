@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.5 under verifisering** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.5** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -361,4 +361,11 @@ Oppgraderingsprøven bygger en upublisert fixture med ett lavere versionCode fra
 
 
 ## Avtalt 0.13.5 – daglige parkdata
-Brukeren har godkjent daglig kontroll av parkkatalog og verifiserte parkgrenser i Android mens appen er i bruk. Katalog/grenser skal publiseres samlet med versjon/kontrollsummer, bare endrede filer lastes ned, og forrige fungerende datasett beholdes ved feil/frakobling. Godkjente kyststier og brukerredigerte data skal bevares. Åpne kartøkter bruker én fast dataversjon; en ny versjon tas samlet i bruk når kartet åpnes igjen. Bakgrunnskart og brukerens GPS-spor inngår ikke i dette datasettet. Felles versjon økes til 0.13.5, fortsatt develop. En GitHub-dagsjobb må registreres på standardgrenen for å kjøre på tidsplan; Brukeren har uttrykkelig godkjent at bare `.github/workflows/park-data-update.yml` legges på main for dagsplanen; jobben sjekker ut/publiserer utelukkende develop. Aktivering gjøres etter grønn prøve.
+Brukeren har godkjent daglig kontroll av parkkatalog og verifiserte parkgrenser i Android mens appen er i bruk. Katalog/grenser skal publiseres samlet med versjon/kontrollsummer, bare endrede filer lastes ned, og forrige fungerende datasett beholdes ved feil/frakobling. Godkjente kyststier og brukerredigerte data skal bevares. Åpne kartøkter bruker én fast dataversjon; en ny versjon tas samlet i bruk når kartet åpnes igjen. Bakgrunnskart og brukerens GPS-spor inngår ikke i dette datasettet. Felles versjon økes til 0.13.5, fortsatt develop. En GitHub-dagsjobb må registreres på standardgrenen for å kjøre på tidsplan; Brukeren har uttrykkelig godkjent at bare `.github/workflows/park-data-update.yml` legges på main for dagsplanen; jobben sjekker ut/publiserer utelukkende develop. Scheduler er aktivert etter grønne prøver; bare denne workflow-filen er lagt til/oppdatert på main. App/data er fortsatt utelukkende develop.
+
+## Implementert dataprotokoll fra 0.13.5
+`.github/workflows/park-data-update.yml` kjører daglig 03:43 UTC fra main, men sjekker ut og publiserer kun develop. Den oppdaterer POTA NO/SE, Riksantikvarens eksakt verifiserte kulturminner og NO/SE-geometriatlaset. Katalogtap over 5 %, tap av tidligere verifiserte grenser og endringer i beskyttede kyststi-/Hvaler-filer blokkerer publisering. Ved kildesvikt beholdes tidligere verifiserte kopier. Usikre treff forblir punkter. Geometri-, kyststi- og protokolltester må bestå før samlet data-commit.
+
+`scripts/park-dataset.py` publiserer `park-data/manifest.json` med innholdsbasert versjon og SHA256/størrelser, og gzip-objekter under `park-data/objects/`. `ParkDataStore` henter fra develop, gjenbruker identiske lokale/bundlete filer og kontrollerer størrelse, kontrollsum og sikre filstier. Ett helt datasett aktiveres atomisk. Aktivt/forrige datasett og APK-reserven beholdes; en kartøkt er låst til samme versjon. Daglig kontroll bruker telefonens lokale kalenderdag, bare i forgrunnen; feil har 15 minutters venting og observert nettretur tillater nytt forsøk. Nye data brukes ved neste åpning/retur med bevart kartutsnitt, utvalg og følgestatus; native GPS-opptak fortsetter. Status ligger under Kart. Ingen dataoppdatering av bakgrunnskartfliser eller egne GPS-spor.
+
+Fra 0.13.5 bruker oppgraderingsprøven den faktisk publiserte, SHA256-verifiserte 0.13.4-APK-en som seed. Publisheren kopierer original grønn APK uten nytt bygg. Senere uavhengig validerte serverdata og dokumentasjon tillates i sammenligningen, mens runtime-/byggkode må være identisk med testet kilde.
