@@ -18,6 +18,12 @@ public class UpgradeTest {
     final String track="spor-123456789.csv";
     final String rows="59.0,11.0,1700000000000,1,3.0,1.0\n59.001,11.001,1700000005000,1,3.0,1.0\n";
     final GpsOptionsTest helper=new GpsOptionsTest();
+    void ready(MainActivity a) throws Exception {
+        try { helper.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&document.getElementById('androidRecordAllSpeeds')!==null"); }
+        catch(AssertionError failure) {
+            fail(failure.getMessage()+"; map state="+helper.js(a,"JSON.stringify({url:location.href,title:document.title,loading:document.documentElement.className,error:document.getElementById('startupError')?.textContent,status:document.getElementById('status')?.textContent,atlas:typeof geometryAtlas==='undefined'?'missing':geometryAtlas.ready,apply:typeof window.potaAndroidApplyTracks,bridge:typeof window.PotaNative,slot:!!document.getElementById('trackSettingsSlot'),tracks:!!document.getElementById('androidTrackSettings'),scripts:Array.from(document.scripts).map(x=>x.src)})"));
+        }
+    }
     @Test public void seed() throws Exception {
         Assume.assumeTrue("seed".equals(InstrumentationRegistry.getArguments().getString("upgradePhase")));
         assertEquals(BuildConfig.VERSION_CODE-1,context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode());
@@ -25,7 +31,7 @@ public class UpgradeTest {
         assertTrue(TrackSettings.prefs(context).edit().putBoolean(TrackSettings.ALL_SPEEDS,true).putBoolean(TrackSettings.AUTO_STOP,false).commit());
         assertTrue(context.getSharedPreferences("tracks",0).edit().putStringSet("visible",Set.of(track)).commit());
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            MainActivity a=helper.owner(scenario);helper.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready");
+            MainActivity a=helper.owner(scenario);ready(a);
             assertEquals("true",helper.js(a,"document.getElementById('activationCallInput').value='LB6BK';document.getElementById('activationForm').requestSubmit();parkColors.set('normal','#123456');baseMapSelect.value='topo';baseMapSelect.dispatchEvent(new Event('change'));localStorage.setItem('pota-upgrade-fixture','preserve');true"));
             Thread.sleep(2000);
         }
