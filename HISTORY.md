@@ -1,5 +1,11 @@
 # POTA-kart – dokumentasjonshistorikk
 
+## 2026-12-01 – 0.13.4 innstillinger, signering venter på engangsoppsett
+Godkjent omfang: Bruker for kallesignaler, Kart for land/bakgrunnskart/visning/flervalg, Kartfarger og Spor beholdt, tegnforklaring under Hjelp. Felles responsive seksjoner og Kart-snarvei implementert. Verify POTA map 46692723752 ved 26d2121006a595bf8ca06130dbaca097fc9a4258 fullførte med success; Kart/Hjelp visuelt kontrollert på PC/mobil. To tidligere testkjøringer ble erstattet etter tilpasning av skjult Hjelp-tekst og kartklikk over den høyere innstillingsfanen.
+
+Fast privat Android-nøkkel og privat sikkerhetskopi opprettet, offentlig sertifikat festet i repo. Release-konfigurasjon og seed/install-r/verify-prøve er implementert. Android 46691017013 besto bygg/enhetstester/lint, men manglende POTA_ANDROID_SIGNING-secret stanset videre signering/emulator. Ingen signert oppgradering eller ny APK er godkjent/levert. Gjeldende resultat og neste trinn står øverst i STATUS.
+
+
 Arkivert 2026-10-08 ved opprydding i prosjektfilene. Innholdet nedenfor er **originaltekst før opprydding**, inkludert historiske og senere utdaterte statusutsagn. Ikke bruk arkivet som gjeldende arbeidsstatus; se `STATUS.md` og `TODO.md`.
 
 ---

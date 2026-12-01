@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.3** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.4 under verifisering** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -352,3 +352,9 @@ Brukeren har bedt om at fast signering noteres og innføres fra neste versjon, 0
 
 ## Innstillinger 0.13.4 (godkjent 2026-12-01)
 Samme sammenleggbare seksjoner på PC, mobil og Android: Bruker (kallesignaler/aktiveringsvalg), Kart (land, bakgrunnskart, visning, flervalg), Kartfarger (uendret), Spor (Android, uendret), Hjelp (tegnforklaring og eksisterende hjelp). Karttypeknappen er en snarvei til Innstillinger → Kart. Unike felter flyttes samlet mellom responsive plasser, slik at verdier/lyttere beholdes. Bakgrunnskart inngår uttrykkelig etter brukerens siste avklaring. Felles versjon økes til 0.13.4; ingen sammenslåing til main er bestilt.
+
+
+## Implementert signeringsoppsett i 0.13.4 (verifisering pågår)
+`POTA_ANDROID_SIGNING` er ett privat repository-secret med PKCS12 i base64, alias og passord. `scripts/prepare-android-signing.py` skriver kun til runnerens private midlertidige mappe, maskerer hemmelighetene og kontrollerer mot offentlig sertifikat-SHA256 i `android-prototype/signing-certificate.sha256`. Release krever den faste nøkkelen; ingen tilfeldig debug-reserve. Nøkkelfiler/passord skal aldri følge offentlig repo, rapporter eller APK-vedlegg. Privat sikkerhetskopi er opprettet. GitHub-secret må settes før signert CI kan fullføres.
+
+Oppgraderingsprøven bygger en upublisert fixture med ett lavere versionCode fra samme kode og signerer både fixture og endelig APK med den faste nøkkelen. Testen installerer den endelige APK-en med `adb install -r` mellom seed/verify og kontrollerer spor, synlighetsvalg, GPS-/fartsvalg, kallesignal, kartfarge og bakgrunnskart. Denne prøven er implementert, men må fortsatt bestå før levering. Gamle debug-nøkler var ikke bevart i workflowens vedlegg; privatnøkkelen kan ikke rekonstrueres fra APK. En eventuell engangsovergang må derfor beskrives før brukeren installerer.

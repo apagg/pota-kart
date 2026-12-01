@@ -4,7 +4,7 @@ Mobilvennlig webkart for POTA-parker i Norge og Sverige.
 
 ## Android – direkte nedlasting
 
-[Last ned POTA Kart 0.13.4 som APK](https://github.com/apagg/pota-kart/releases/download/v0.13.4-develop/pota-kart-0.13.4.apk). Testutgave fra develop; original APK fra grønn Android-kjøring, kopiert uten nytt bygg. [Testutgivelse og SHA256](https://github.com/apagg/pota-kart/releases/tag/v0.13.4-develop).
+0.13.4 er under verifisering og har ennå ingen levert APK. Siste leverte APK: [0.13.3](https://github.com/apagg/pota-kart/releases/download/v0.13.3-develop/pota-kart-0.13.3-debug.apk). Ny signert APK publiseres etter grønne kontroller.
 
 ## Innstillinger i 0.13.4
 

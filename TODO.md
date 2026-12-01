@@ -76,8 +76,8 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 
 
 ## Neste versjon 0.13.4 – oppdaterbar Android-app
-Godkjent 2026-12-01: gjennomføres ved neste versjon, ikke som et nytt appbygg nå.
-- [ ] Undersøk om dagens signeringsnøkkel kan gjenbrukes; planlegg eventuell engangsovergang med eksport av gamle spor før avinstallering.
+Godkjent for neste versjon 2026-12-01; implementering i 0.13.4 pågår nå. Publisering venter på privat GitHub-secret og grønne kontroller.
+- [x] Undersøkt: gammel midlertidig debug-nøkkel er ikke bevart og kan ikke hentes fra APK; planlegg eventuell engangsovergang med eksport av gamle spor før avinstallering.
 - [ ] Innfør én fast privat signeringsnøkkel med sikker lagring og sikkerhetskopi, uten private nøkler/passord i offentlig repo eller byggevedlegg.
 - [ ] Behold app-ID og felles versjonsøkning slik at fremtidige APK-er installeres som Oppdater og bevarer spor/innstillinger.
 - [ ] Test en faktisk oppgradering uten avinstallering i emulator, med kontroll av bevarte spor og innstillinger, før levering.
@@ -86,5 +86,8 @@ Godkjent 2026-12-01: gjennomføres ved neste versjon, ikke som et nytt appbygg n
 
 ## 0.13.4 – innstillinger (godkjent 2026-12-01)
 - [x] Implementer Bruker, Kart med bakgrunnskart, Kartfarger, Spor og Hjelp med tegnforklaring.
-- [ ] Fullfør PC-/mobil-/Android-CI og visuell kontroll av grupper og bevarte innstillinger.
+- [x] Full PC-/mobil-CI og visuell kontroll av Kart/Hjelp; Verify POTA map 46692723752 success.
+- [ ] Fullfør Android-emulatorprøver av innstillinger og signert oppgradering etter secret-oppsett.
 - [ ] Sett repository-secret POTA_ANDROID_SIGNING fra privat sikkerhetskopi; fullfør signert oppgraderingsprøve og direkte APK-levering.
+
+- [ ] Ved APK-levering: oppdater publisher til signert filnavn uten -debug og bruk siste grønne Android-run-ID. Ingen 0.13.4-APK er levert ennå.

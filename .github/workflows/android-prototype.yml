@@ -46,7 +46,7 @@ jobs:
           PYCODE
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
-      - name: Test background GPS and GPX on Android 15
+      - name: Test GPS, settings and signed upgrade on Android 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
