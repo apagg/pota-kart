@@ -8,7 +8,7 @@ on:
       run_id:
         description: 'Successful Android POTA Kart run to publish'
         required: true
-        default: '46617739858'
+        default: '46703521821'
 permissions:
   contents: write
   actions: read
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      PUBLISH_RUN_ID: ${{ inputs.run_id || '46617739858' }}
+      PUBLISH_RUN_ID: ${{ inputs.run_id || '46703521821' }}
     steps:
       - name: Verify successful develop build
         run: |
@@ -45,7 +45,7 @@ jobs:
           python3 - <<'PY'
           import json
           comparison=json.load(open('comparison.json'))
-          allowed={'PROJECT.md','STATUS.md','TODO.md','HISTORY.md','.github/workflows/publish-android-apk.yml'}
+          allowed={'PROJECT.md','STATUS.md','TODO.md','HISTORY.md','README.md','.github/workflows/publish-android-apk.yml'}
           assert comparison['status'] in ('ahead','identical')
           assert all(x['filename'] in allowed for x in comparison['files'])
           PY
@@ -56,18 +56,18 @@ jobs:
           [[ "$POTA_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "POTA_VERSION=$POTA_VERSION" >> "$GITHUB_ENV"
           gh run download "$PUBLISH_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "pota-kart-$POTA_VERSION-android" --dir verified
-          (cd verified && sha256sum --check "pota-kart-$POTA_VERSION-debug.apk.sha256")
+          (cd verified && sha256sum --check "pota-kart-$POTA_VERSION.apk.sha256")
       - name: Publish develop test release with direct APK download
         run: |
           set -euo pipefail
           POTA_TAG="v$POTA_VERSION-develop"
-          POTA_APK="pota-kart-$POTA_VERSION-debug.apk"
+          POTA_APK="pota-kart-$POTA_VERSION.apk"
           cat > notes.md <<NOTES
           Testutgave fra develop. Stabil main endres ikke.
 
           Original APK fra grønn [Android-kjøring](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PUBLISH_RUN_ID), kildekode $POTA_SOURCE_SHA. APK-en er kopiert uten nytt bygg og kontrollert mot byggingens SHA256-fil.
 
-          Installer APK-filen direkte fra vedleggene. Dette er en debug-signert testutgave; eksporter gamle spor før eventuell avinstallering.
+          Installer APK-filen direkte fra vedleggene. APK-en bruker prosjektets faste signeringsnøkkel. Senere versjoner kan installeres som Oppdater med lokale data bevart. Ved overgang fra eldre debug-signert utgave kan én siste avinstallering være nødvendig; eksporter gamle spor først. Oppgradering med adb install -r og bevarte spor og innstillinger er kontrollert i emulator.
           NOTES
           if gh release view "$POTA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release download "$POTA_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$POTA_APK" --dir existing
@@ -80,9 +80,17 @@ jobs:
           import json,os
           release=json.load(open('release.json'))
           assert release['prerelease'] and not release['draft']
-          name='pota-kart-'+os.environ['POTA_VERSION']+'-debug.apk'
+          name='pota-kart-'+os.environ['POTA_VERSION']+'.apk'
           asset=next(x for x in release['assets'] if x['name']==name)
           assert asset['state']=='uploaded'
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
               out.write('[Last ned APK direkte]('+asset['browser_download_url']+')\n')
+          with open(os.environ['GITHUB_ENV'],'a') as out:
+              out.write('POTA_APK_URL='+asset['browser_download_url']+'\n')
           PY
+      - name: Verify anonymous direct APK download
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --output public-download.apk "$POTA_APK_URL"
+          cmp "verified/pota-kart-$POTA_VERSION.apk" public-download.apk
+          sha256sum public-download.apk
