@@ -1,0 +1,88 @@
+name: Publish verified Android APK
+on:
+  push:
+    branches: ['develop']
+    paths: ['.github/workflows/publish-android-apk.yml']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Successful Android POTA Kart run to publish'
+        required: true
+        default: '46617739858'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-android-apk
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUBLISH_RUN_ID: ${{ inputs.run_id || '46617739858' }}
+    steps:
+      - name: Verify successful develop build
+        run: |
+          set -euo pipefail
+          [[ "$PUBLISH_RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PUBLISH_RUN_ID" > run.json
+          python3 - <<'PY'
+          import json,os,re
+          run=json.load(open('run.json'))
+          assert run['status']=='completed' and run['conclusion']=='success'
+          assert run['name']=='Android POTA Kart' and run['head_branch']=='develop'
+          assert run['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
+          assert re.fullmatch('[0-9a-f]{40}',run['head_sha'])
+          with open(os.environ['GITHUB_ENV'],'a') as out:
+              out.write('POTA_SOURCE_SHA='+run['head_sha']+'\n')
+          PY
+      - name: Verify app files match the tested commit
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/compare/$POTA_SOURCE_SHA...$GITHUB_SHA" > comparison.json
+          python3 - <<'PY'
+          import json
+          comparison=json.load(open('comparison.json'))
+          allowed={'PROJECT.md','STATUS.md','TODO.md','HISTORY.md','.github/workflows/publish-android-apk.yml'}
+          assert comparison['status'] in ('ahead','identical')
+          assert all(x['filename'] in allowed for x in comparison['files'])
+          PY
+      - name: Download original APK and verify checksum
+        run: |
+          set -euo pipefail
+          POTA_VERSION=$(gh api "repos/$GITHUB_REPOSITORY/contents/VERSION?ref=$POTA_SOURCE_SHA" --jq .content | base64 --decode | tr -d '\r\n')
+          [[ "$POTA_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "POTA_VERSION=$POTA_VERSION" >> "$GITHUB_ENV"
+          gh run download "$PUBLISH_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "pota-kart-$POTA_VERSION-android" --dir verified
+          (cd verified && sha256sum --check "pota-kart-$POTA_VERSION-debug.apk.sha256")
+      - name: Publish develop test release with direct APK download
+        run: |
+          set -euo pipefail
+          POTA_TAG="v$POTA_VERSION-develop"
+          POTA_APK="pota-kart-$POTA_VERSION-debug.apk"
+          cat > notes.md <<NOTES
+          Testutgave fra develop. Stabil main endres ikke.
+
+          Original APK fra grønn [Android-kjøring](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PUBLISH_RUN_ID), kildekode $POTA_SOURCE_SHA. APK-en er kopiert uten nytt bygg og kontrollert mot byggingens SHA256-fil.
+
+          Installer APK-filen direkte fra vedleggene. Dette er en debug-signert testutgave; eksporter gamle spor før eventuell avinstallering.
+          NOTES
+          if gh release view "$POTA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$POTA_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$POTA_APK" --dir existing
+            cmp "verified/$POTA_APK" "existing/$POTA_APK"
+          else
+            gh release create "$POTA_TAG" "verified/$POTA_APK" "verified/$POTA_APK.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "POTA Kart $POTA_VERSION – testversjon (develop)" --prerelease --latest=false --notes-file notes.md
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$POTA_TAG" > release.json
+          python3 - <<'PY'
+          import json,os
+          release=json.load(open('release.json'))
+          assert release['prerelease'] and not release['draft']
+          name='pota-kart-'+os.environ['POTA_VERSION']+'-debug.apk'
+          asset=next(x for x in release['assets'] if x['name']==name)
+          assert asset['state']=='uploaded'
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write('[Last ned APK direkte]('+asset['browser_download_url']+')\n')
+          PY
