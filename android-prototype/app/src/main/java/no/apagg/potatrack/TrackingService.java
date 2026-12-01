@@ -91,8 +91,8 @@ public final class TrackingService extends Service implements LocationListener {
             persistDriving();status=policy.status;speed=policy.speedKmh;getSystemService(NotificationManager.class).notify(1,notification());
         }catch(Exception e){status="Opptak stoppet – lagring feilet";stopSelf();}
     }
-    @Override public void onProviderDisabled(String provider){policy.pause("GPS er slått av – venter");status=policy.status;speed=null;getSystemService(NotificationManager.class).notify(1,notification());}
-    @Override public void onProviderEnabled(String provider){policy.pause("Venter på GPS");status=policy.status;}
+    @Override public void onProviderDisabled(String provider){if(!active)return;policy.pause("GPS er slått av – venter");status=policy.status;speed=null;getSystemService(NotificationManager.class).notify(1,notification());}
+    @Override public void onProviderEnabled(String provider){if(!active)return;policy.pause("Venter på GPS");status=policy.status;}
     @Override public void onStatusChanged(String provider,int state,Bundle extras){}
     @Override public void onDestroy(){
         cancelTimeout();TrackSettings.prefs(this).unregisterOnSharedPreferenceChangeListener(settingsListener);
