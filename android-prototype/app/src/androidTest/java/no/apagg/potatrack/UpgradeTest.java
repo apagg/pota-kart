@@ -27,6 +27,9 @@ public class UpgradeTest {
     @Test public void seed() throws Exception {
         Assume.assumeTrue("seed".equals(InstrumentationRegistry.getArguments().getString("upgradePhase")));
         assertEquals(BuildConfig.VERSION_CODE-1,context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode());
+        // Match the other instrumented tests: do not leave the startup location dialog open.
+        helper.shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_COARSE_LOCATION");
+        helper.shell("pm grant "+context.getPackageName()+" android.permission.ACCESS_FINE_LOCATION");
         try(FileOutputStream out=new FileOutputStream(new File(TrackStore.directory(context),track))){out.write(rows.getBytes(StandardCharsets.UTF_8));out.getFD().sync();}
         assertTrue(TrackSettings.prefs(context).edit().putBoolean(TrackSettings.ALL_SPEEDS,true).putBoolean(TrackSettings.AUTO_STOP,false).commit());
         assertTrue(context.getSharedPreferences("tracks",0).edit().putStringSet("visible",Set.of(track)).commit());
@@ -39,6 +42,7 @@ public class UpgradeTest {
     @Test public void verify() throws Exception {
         Assume.assumeTrue("verify".equals(InstrumentationRegistry.getArguments().getString("upgradePhase")));
         assertEquals(BuildConfig.VERSION_CODE,context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode());
+        assertEquals(android.content.pm.PackageManager.PERMISSION_GRANTED,context.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION"));
         File saved=new File(TrackStore.directory(context),track);
         assertEquals(rows,new String(java.nio.file.Files.readAllBytes(saved.toPath()),StandardCharsets.UTF_8));
         assertEquals(2,TrackStore.read(saved).size());assertTrue(TrackSettings.allSpeeds(context));assertFalse(TrackSettings.autoStop(context));
