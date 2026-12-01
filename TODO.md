@@ -51,7 +51,7 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 ## Android 0.13.0
 0.13.0 har grønne PC-/mobil-/Android-kontroller og test-APK er levert.
 - [ ] Brukertest 0.13.3: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
-- [ ] Avtal permanent APK-signering før ordinære oppdateringer/distribusjon.
+- Fast APK-signering er godkjent for neste versjon 0.13.4; se oppgavene nedenfor.
 
 
 ## Android 0.13.1 – godkjent 2026-11-30
@@ -73,3 +73,12 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 - [x] Implementert innstillinger/persistens, fartsmoduser, bevegelses-/signalfrister og avslutning av native/kart-GPS med bevarte spor.
 - [x] 19 enhetstester/lint, tre Android 15-emulatorprøver og PC-/mobilkontroller bestått; APK/ZIP 0.13.3 gjort tilgjengelig, se STATUS.
 - [ ] Fysisk test av begge fartsvalg, 30 minutters stillstand/signaltap med skjermen av og Androids dype batterisparing.
+
+
+## Neste versjon 0.13.4 – oppdaterbar Android-app
+Godkjent 2026-12-01: gjennomføres ved neste versjon, ikke som et nytt appbygg nå.
+- [ ] Undersøk om dagens signeringsnøkkel kan gjenbrukes; planlegg eventuell engangsovergang med eksport av gamle spor før avinstallering.
+- [ ] Innfør én fast privat signeringsnøkkel med sikker lagring og sikkerhetskopi, uten private nøkler/passord i offentlig repo eller byggevedlegg.
+- [ ] Behold app-ID og felles versjonsøkning slik at fremtidige APK-er installeres som Oppdater og bevarer spor/innstillinger.
+- [ ] Test en faktisk oppgradering uten avinstallering i emulator, med kontroll av bevarte spor og innstillinger, før levering.
+- [ ] Fortsett direkte APK-nedlasting fra GitHub etter grønne kontroller.
