@@ -49,7 +49,7 @@ public class UpgradeTest {
         assertEquals(2,TrackStore.read(saved).size());assertTrue(TrackSettings.allSpeeds(context));assertFalse(TrackSettings.autoStop(context));
         assertEquals(Set.of(track),context.getSharedPreferences("tracks",0).getStringSet("visible",Set.of()));
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            MainActivity a=helper.owner(scenario);helper.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&document.getElementById('androidRecordAllSpeeds')!==null");
+            MainActivity a=helper.owner(scenario);helper.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&document.getElementById('androidRecordAllSpeeds')!==null&&document.getElementById('androidParkDataStatus')!==null&&typeof potaDatasetVersion==='string'");
             assertEquals("true",helper.js(a,"localStorage.getItem('pota-upgrade-fixture')==='preserve'&&JSON.parse(localStorage.getItem('pota-activated-parks-v1')).calls.includes('LB6BK')&&document.getElementById('activationCalls').textContent.includes('LB6BK')&&parkColors.get('normal')==='#123456'&&baseMapSelect.value==='topo'&&document.getElementById('androidRecordAllSpeeds').checked&&!document.getElementById('androidAutoStop').checked"));
             assertEquals("true",helper.js(a,"document.querySelector('#androidTrackSettings').textContent.includes('Spor')"));
         }

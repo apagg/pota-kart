@@ -40,11 +40,12 @@ def main():
         if file.is_file() and file.suffix in ('.json','.geojson'):
             to=DEST/file.relative_to(ROOT);to.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(file,to)
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:list(pool.map(vendor,LIBS.items()))
+    version=(ROOT/'VERSION').read_text().strip()
     replacements={url:'vendor/'+name for name,(url,_) in LIBS.items()}
     for name in ['index.html','overlap-worker.js']:
         file=DEST/name;s=file.read_text()
         for url,local in replacements.items():s=s.replace(url,local)
-        if name=='index.html':s=s.replace('</body>','<script src="android-tracks.js"></script>\n</body>')
+        if name=='index.html':s=s.replace('</body>',f'<script src="android-tracks.js?v={version}"></script>\n</body>')
         file.write_text(s)
     shutil.copyfile(ROOT/'android-prototype/map-overlay.js',DEST/'android-tracks.js')
     spec=importlib.util.spec_from_file_location('park_dataset',ROOT/'scripts/park-dataset.py')

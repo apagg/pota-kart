@@ -97,5 +97,5 @@ Godkjent for neste versjon 2026-12-01; implementert og verifisert i 0.13.4. Fast
 - [ ] Publiser/test samlet verifisert datasett fra develop med bevarte spesialstier.
 - [ ] Android: daglig kontroll i forgrunnen, varig cache, kontrollsummer, atomisk aktivering og fallback.
 - [ ] Vis kontroll-/publiseringstid under Kart og behold kart/GPS/utvalg ved ny kartøkt.
-- [ ] Avklar og aktiver isolert daglig scheduler på GitHubs standardgren; app/data forblir develop.
+- [x] Avklar og aktiver isolert daglig scheduler på GitHubs standardgren; app/data forblir develop.
 - [ ] Full PC-/mobil-/Android-CI, faktisk oppgradering fra publisert 0.13.4 og direkte signert APK.

@@ -21,7 +21,7 @@ final class ParkDataStore {
     static final long MAX_FILE=64L*1024*1024,MAX_TOTAL=512L*1024*1024;
     interface Remote { InputStream open(String relative) throws IOException; }
     interface Clock { long millis(); String day(); }
-    static final Clock SYSTEM=new Clock(){public long millis(){return System.currentTimeMillis();}public String day(){return LocalDate.now().toString();}};
+    static final Clock SYSTEM=new Clock(){public long millis(){return android.os.SystemClock.elapsedRealtime();}public String day(){return LocalDate.now().toString();}};
     static final Remote HTTP=path->{
         URL url=new URL(BASE+path);HttpURLConnection c=(HttpURLConnection)url.openConnection();
         c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setInstanceFollowRedirects(false);c.setRequestProperty("Accept-Encoding","identity");c.setRequestProperty("User-Agent","POTA-Kart/"+BuildConfig.VERSION_NAME);
@@ -78,7 +78,7 @@ final class ParkDataStore {
     boolean due(){return !clock.day().equals(context.getSharedPreferences("park-data-check",0).getString("day",""))&&clock.millis()>=retryAfter;}
     synchronized void checkAsync(Runnable done){
         if(busy||!due())return;busy=true;message="Kontrollerer parkdata…";
-        worker.execute(()->{try{sync();message="";}catch(Exception e){message="Oppdatering kunne ikke fullføres – forrige parkdata beholdes";retryAfter=clock.millis()+15*60*1000;}finally{busy=false;done.run();}});
+        worker.execute(()->{try{sync();message="";}catch(Exception e){message="Oppdateringskontrollen kunne ikke fullføres – lagrede parkdata brukes";retryAfter=clock.millis()+15*60*1000;}finally{busy=false;done.run();}});
     }
     // Synchronous core is used by the worker and deterministic instrumentation tests.
     void sync() throws Exception {
@@ -89,7 +89,7 @@ final class ParkDataStore {
                 String path=entry.getKey();JSONObject meta=entry.getValue();File target=object(meta);
                 if(target.isFile()&&target.length()==meta.getLong("size")&&hash(target).equals(meta.getString("sha256")))continue;
                 JSONObject local=bundled.files.get(path);boolean reuse=local!=null&&local.getString("sha256").equals(meta.getString("sha256"));
-                try(InputStream in=reuse?context.getAssets().open("web/data/"+path):new GZIPInputStream(remote.open("objects/"+meta.getString("sha256")+".gz"))){install(in,target,meta);}
+                try(InputStream in=reuse?context.getAssets().open("web/data/"+path):new GZIPInputStream(limited(remote.open("objects/"+meta.getString("sha256")+".gz"),meta.getLong("compressedSize")))){install(in,target,meta);}
             }
             Snapshot old=active;
             if(!old.bundled)write(new AtomicFile(new File(root,"previous.json")),toJson(old).toString().getBytes(StandardCharsets.UTF_8));
@@ -99,6 +99,13 @@ final class ParkDataStore {
         prune(pinned);retryAfter=0;
     }
     private static JSONObject toJson(Snapshot s) throws JSONException {return new JSONObject().put("schemaVersion",1).put("version",s.version).put("publishedAt",s.published).put("files",new JSONObject(s.files));}
+    private static InputStream limited(InputStream source,long limit) {
+        return new FilterInputStream(source) {
+            long count;
+            @Override public int read() throws IOException {int value=in.read();if(value!=-1&&++count>limit)throw new IOException("Komprimert datafil for stor");return value;}
+            @Override public int read(byte[] b,int offset,int length) throws IOException {int n=in.read(b,offset,(int)Math.min(length,Math.max(1,limit-count+1)));if(n>0){count+=n;if(count>limit)throw new IOException("Komprimert datafil for stor");}return n;}
+        };
+    }
     private static void install(InputStream in,File target,JSONObject meta) throws Exception {
         File temp=new File(target.getPath()+".part");MessageDigest hash=MessageDigest.getInstance("SHA-256");long count=0;
         try(FileOutputStream out=new FileOutputStream(temp)){

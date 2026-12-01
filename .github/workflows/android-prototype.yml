@@ -58,6 +58,7 @@ jobs:
             gradle -p android-prototype :app:connectedDebugAndroidTest --stacktrace
             adb pull /sdcard/Download/pota-prototype-test.png android-prototype/screen.png
             adb pull /sdcard/Download/pota-map-test.png android-prototype/map-screen.png
+            adb pull /sdcard/Download/pota-data-update-test.png android-prototype/data-screen.png
             if adb shell pm path no.apagg.potakart.test | grep -q '^package:'; then adb uninstall no.apagg.potakart.test; fi
             if adb shell pm path no.apagg.potakart | grep -q '^package:'; then adb uninstall no.apagg.potakart; fi
             adb install "$RUNNER_TEMP/pota-upgrade-fixture.apk"
@@ -96,5 +97,6 @@ jobs:
             android-prototype/app/build/outputs/androidTest-results/
             android-prototype/screen.png
             android-prototype/map-screen.png
+            android-prototype/data-screen.png
             android-prototype/upgrade-*.txt
             release-certificate.txt

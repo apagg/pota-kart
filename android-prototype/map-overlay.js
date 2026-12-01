@@ -67,7 +67,7 @@
   }
  }
  window.potaAndroidApplyTracks=data=>{
-  if(typeof map==='undefined'||typeof L==='undefined'||typeof geometryAtlas==='undefined'||!geometryAtlas.ready||typeof locateUser!=='function')return false;
+  if(document.documentElement.classList.contains('ui-loading')||typeof map==='undefined'||typeof L==='undefined'||typeof geometryAtlas==='undefined'||!geometryAtlas.ready||typeof locateUser!=='function')return false;
   setup();updateSettings(data);void restoreDatasetView();
   // Do not let an older asynchronous payload undo a GPS click awaiting its acknowledgement.
   if(!pendingGps||pendingGps.token===data.gpsToken){

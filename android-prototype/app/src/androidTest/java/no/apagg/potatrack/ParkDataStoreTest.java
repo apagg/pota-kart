@@ -55,6 +55,15 @@ public class ParkDataStoreTest {
     @Before public void prepare() throws Exception {root=new File(context.getCacheDir(),"dataset-test-"+System.nanoTime());remote=new Fake();clock=new TestClock();remote.manifest=dataset("Old",0).toString();context.getSharedPreferences("park-data-check",0).edit().clear().commit();}
     @After public void cleanup(){context.getSharedPreferences("park-data-check",0).edit().putString("day",LocalDate.now().toString()).commit();remove(root);}
     static void remove(File f){File[] fs=f.listFiles();if(fs!=null)for(File child:fs)remove(child);f.delete();}
+    @Test public void automaticChecksAreSingleFlightAndOncePerDay() throws Exception {
+        ParkDataStore s=store();java.util.concurrent.CountDownLatch first=new java.util.concurrent.CountDownLatch(1);
+        s.checkAsync(first::countDown);s.checkAsync(()->fail("second concurrent check"));assertTrue(first.await(10,java.util.concurrent.TimeUnit.SECONDS));int count=remote.reads;
+        s.checkAsync(()->fail("second daily check"));Thread.sleep(100);assertEquals(count,remote.reads);
+        clock.day="2030-01-02";java.util.concurrent.CountDownLatch next=new java.util.concurrent.CountDownLatch(1);s.checkAsync(next::countDown);assertTrue(next.await(10,java.util.concurrent.TimeUnit.SECONDS));assertEquals(count+1,remote.reads);
+    }
+    @Test public void failedAutomaticCheckBacksOffButNetworkReturnAllowsRetry() throws Exception {
+        ParkDataStore s=store();remote.manifest=null;java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);s.checkAsync(done::countDown);assertTrue(done.await(10,java.util.concurrent.TimeUnit.SECONDS));assertFalse(s.due());s.networkAvailable();assertTrue(s.due());assertTrue(s.snapshot().bundled);
+    }
     @Test public void dailyCheckReuseRestartAndPinnedVersion() throws Exception {
         ParkDataStore s=store();assertTrue(s.due());s.sync();assertFalse(s.due());String first=s.snapshot().version;int fetched=remote.blobs;s.sync();assertEquals(fetched,remote.blobs);
         clock.day="2030-01-02";assertTrue(s.due());ParkDataStore.Snapshot pinned=s.snapshot();remote.manifest=dataset("New",0).toString();s.pin(pinned);s.sync();assertEquals(4,remote.blobs-fetched);assertNotEquals(first,s.snapshot().version);assertTrue(read(s,pinned,"pota-NO.json").contains("Old"));assertTrue(read(s,s.snapshot(),"pota-NO.json").contains("New"));
@@ -89,6 +98,9 @@ public class ParkDataStoreTest {
             h.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.find(p=>p.reference==='NO-9999')?.name==='New'&&selectedParks.has('NO-9999')&&document.getElementById('androidParkDataStatus')!==null");
             assertTrue(TrackingService.active);assertEquals(track,TrackingService.currentName);assertEquals("false",h.js(a,"gpsFollowing"));assertEquals("true",h.js(a,"potaDatasetVersion==='"+s.snapshot().version+"'"));
             h.fix(11,1);h.waitJs(a,"!gpsInsideRefs.has('NO-9999')");assertTrue(new File(TrackStore.directory(context),track).isFile());
+            h.js(a,"document.getElementById('mobileSettings').click();document.getElementById('mapSettings').open=true;document.getElementById('androidParkDataStatus').scrollIntoView({block:'center'});true");
+            assertEquals("true",h.js(a,"document.getElementById('androidParkDataStatus').textContent.includes('Sist kontrollert')&&document.getElementById('androidParkDataStatus').textContent.includes('Parkdata publisert')"));
+            h.shell("screencap -p /sdcard/Download/pota-data-update-test.png");
         }finally{h.cleanup();instance.set(null,saved);}
     }
 }
