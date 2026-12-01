@@ -2,6 +2,10 @@
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
 
+## Android – direkte nedlasting
+
+[Last ned POTA Kart 0.13.3 som APK](https://github.com/apagg/pota-kart/releases/download/v0.13.3-develop/pota-kart-0.13.3-debug.apk). Testutgave fra develop; original APK fra grønn Android-kjøring, kopiert uten nytt bygg. [Testutgivelse og SHA256](https://github.com/apagg/pota-kart/releases/tag/v0.13.3-develop).
+
 ## Versjon 0.13.3 – 2026-12-01 (develop)
 
 To nye valg i Android under Innstillinger → Spor: «Lagre spor over 10 km/t» (standard av) og automatisk GPS-stopp ved 30 minutter uten bevegelse eller brukbart signal (standard på). Alle hastigheter kan lagres uten 90-sekunders venting; ellers beholdes gåfilteret fra 0.13.2. Automatisk stopp avslutter også kartets GPS, bevarer spor og krever manuell oppstart igjen. Androids dype batterisparing kan utsette tidspunktet. Felles versjonsnummer; main er fortsatt 0.12.8.
