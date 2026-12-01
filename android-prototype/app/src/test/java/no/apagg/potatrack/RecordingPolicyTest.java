@@ -56,4 +56,22 @@ public class RecordingPolicyTest {
         assertEquals(1,add(p,11,6000,1).size());assertTrue(add(p,12,11000,1).isEmpty());assertFalse(p.waitingAfterDriving());
         assertEquals(1,add(p,12.0001,16000,1).size());
     }
+    @Test public void actualDrivingWithFastCoordinateMovementLatchesThePause(){
+        RecordingPolicy p=new RecordingPolicy();add(p,11,1000,1);
+        assertTrue(add(p,11.0005,4000,9).isEmpty());assertTrue(p.waitingAfterDriving());
+        assertTrue(add(p,11.0005,7000,0).isEmpty());
+    }
+    @Test public void allSpeedsRecordDrivingImmediatelyButStillRejectBadGps(){
+        RecordingPolicy p=new RecordingPolicy(true,true);assertEquals(1,add(p,11,1000,8).size());
+        assertEquals(1,add(p,11.0005,4000,8).size());assertFalse(p.waitingAfterDriving());
+        assertTrue(p.add(f(11.001,7000,8,80),7000).isEmpty());
+        add(p,11.001,10000,1);assertTrue(add(p,12,13000,1).isEmpty());
+    }
+    @Test public void changingSpeedOptionDiscardsBufferAndBreaksSegments(){
+        RecordingPolicy p=new RecordingPolicy(true);assertTrue(add(p,11,1000,1).isEmpty());
+        p.setRecordAllSpeeds(true);var all=add(p,11.0005,4000,8);assertEquals(1,all.size());assertEquals(2,all.get(0).segment());
+        p.setRecordAllSpeeds(false);var walking=add(p,11.0006,7000,1);assertEquals(3,walking.get(0).segment());
+        assertTrue(add(p,11.001,10000,8).isEmpty());assertTrue(p.waitingAfterDriving());
+    }
+
 }

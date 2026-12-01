@@ -1,6 +1,10 @@
-# POTA Kart 0.13.2
+# POTA Kart 0.13.3
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Versjon 0.13.3 – 2026-12-01 (develop)
+
+To nye valg i Android under Innstillinger → Spor: «Lagre spor over 10 km/t» (standard av) og automatisk GPS-stopp ved 30 minutter uten bevegelse eller brukbart signal (standard på). Alle hastigheter kan lagres uten 90-sekunders venting; ellers beholdes gåfilteret fra 0.13.2. Automatisk stopp avslutter også kartets GPS, bevarer spor og krever manuell oppstart igjen. Androids dype batterisparing kan utsette tidspunktet. Felles versjonsnummer; main er fortsatt 0.12.8.
 
 ## Versjon 0.13.2 – 2026-11-30 (develop)
 

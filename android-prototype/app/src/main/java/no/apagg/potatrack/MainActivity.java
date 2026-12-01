@@ -17,7 +17,8 @@ public final class MainActivity extends Activity {
     MapPanel mapPanel;
     private FrameLayout host;
     private File exporting;
-    String gpsToken="";
+    String gpsToken="",optionsToken="";
+    private final TrackingService.StopListener gpsStopped=reason->{gpsWanted=false;starting=false;sawService=false;if(mapPanel!=null)mapPanel.stopGps(reason);};
     private boolean gpsWanted,permissionPending,starting,sawService;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable tick=new Runnable(){public void run(){
@@ -34,11 +35,12 @@ public final class MainActivity extends Activity {
             TrackingService.status="Forrige opptak ble avbrutt. Lagrede punkter er bevart.";
             getSharedPreferences("state",0).edit().putBoolean("interrupted",false).apply();
         }
+        if(!TrackingService.active&&"Klar".equals(TrackingService.status))TrackingService.status=getSharedPreferences("state",0).getString("lastStop","Klar");
         gpsWanted=TrackingService.active;sawService=TrackingService.active;
         if(b!=null){String n=b.getString("exporting");if(validName(n))exporting=new File(TrackStore.directory(this),n);}
         host=new FrameLayout(this);host.setBackgroundColor(Color.rgb(247,249,252));
         host.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
-        mapPanel=new MapPanel(this);host.addView(mapPanel,new FrameLayout.LayoutParams(-1,-1));setContentView(host);
+        mapPanel=new MapPanel(this);host.addView(mapPanel,new FrameLayout.LayoutParams(-1,-1));setContentView(host);TrackingService.addStopListener(gpsStopped);
     }
     boolean gpsEnabled(){return gpsWanted;}
     Set<String> selectedTracks(){return new HashSet<>(getSharedPreferences("tracks",0).getStringSet("visible",Collections.emptySet()));}
@@ -48,6 +50,11 @@ public final class MainActivity extends Activity {
         switch(data.optString("command")){
             case "ready":mapPanel.invalidateTracks();mapPanel.render(false);break;
             case "gps":if(data.opt("enabled") instanceof Boolean){gpsToken=data.optString("token");setGps(data.getBoolean("enabled"));}break;
+            case "setting":{
+                String key=data.optString("key");if(!TrackSettings.ALL_SPEEDS.equals(key)&&!TrackSettings.AUTO_STOP.equals(key))return;
+                if(!(data.opt("enabled") instanceof Boolean))return;
+                optionsToken=data.optString("token");TrackSettings.prefs(this).edit().putBoolean(key,data.getBoolean("enabled")).apply();mapPanel.render(false);break;
+            }
             case "select":{
                 File f=track(data.optString("id"));if(f==null||!(data.opt("selected") instanceof Boolean))return;
                 Set<String> ids=selectedTracks();if(data.getBoolean("selected"))ids.add(f.getName());else ids.remove(f.getName());
@@ -102,5 +109,5 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(exporting!=null)b.putString("exporting",exporting.getName());}
     @Override protected void onResume(){super.onResume();if(mapPanel!=null)mapPanel.onResume();handler.removeCallbacks(tick);handler.post(tick);}
     @Override protected void onPause(){handler.removeCallbacks(tick);if(mapPanel!=null)mapPanel.onPause();super.onPause();}
-    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);if(mapPanel!=null){host.removeView(mapPanel);mapPanel.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){TrackingService.removeStopListener(gpsStopped);handler.removeCallbacksAndMessages(null);if(mapPanel!=null){host.removeView(mapPanel);mapPanel.destroy();}super.onDestroy();}
 }

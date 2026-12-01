@@ -6,7 +6,8 @@ import java.util.*;
 public final class RecordingPolicy {
     public static final long CONFIRM_MS=90_000,MAX_IDLE_MS=15_000;
     public static final double MIN_MOVEMENT=50,MIN_WALK_SPEED=.5;
-    private final TrackEngine filter=new TrackEngine();
+    private final TrackEngine filter;
+    private boolean recordAllSpeeds;
     private final List<TrackEngine.Point> pending=new ArrayList<>();
     private boolean afterDriving;
     private long started=-1,lastMoving=-1;
@@ -14,14 +15,21 @@ public final class RecordingPolicy {
     public String status="Venter på GPS";
     public Double speedKmh;
     public RecordingPolicy(){this(false);}
-    public RecordingPolicy(boolean afterDriving){this.afterDriving=afterDriving;}
+    public RecordingPolicy(boolean afterDriving){this(afterDriving,false);}
+    public RecordingPolicy(boolean afterDriving,boolean recordAllSpeeds){this.recordAllSpeeds=recordAllSpeeds;filter=new TrackEngine(recordAllSpeeds);this.afterDriving=afterDriving&&!recordAllSpeeds;}
+    public void setRecordAllSpeeds(boolean enabled){
+        if(recordAllSpeeds==enabled)return;
+        recordAllSpeeds=enabled;clearPending();filter.setAllowHighSpeed(enabled);
+        if(enabled)afterDriving=false;
+    }
     public boolean waitingAfterDriving(){return afterDriving;}
     private void clearPending(){pending.clear();started=-1;lastMoving=-1;movement=0;}
     public void pause(String reason){filter.pause(reason);clearPending();status=reason;speedKmh=null;}
     public List<TrackEngine.Point> add(TrackEngine.Fix fix,long now){
         TrackEngine.Point point=filter.add(fix,now);status=filter.status;speedKmh=filter.speedKmh;
+        if(recordAllSpeeds){if(status.startsWith("Registrerer"))status="Registrerer alle hastigheter";return point==null?List.of():List.of(point);}
         // Only a valid high-speed fix latches driving. A rejected GPS hop alone does not.
-        if(status.startsWith("Pause")&&speedKmh!=null&&speedKmh>10){afterDriving=true;clearPending();return List.of();}
+        if(filter.usable&&status.startsWith("Pause")&&speedKmh!=null&&speedKmh>10){afterDriving=true;clearPending();return List.of();}
         if(!afterDriving)return point==null?List.of():List.of(point);
         if(!status.startsWith("Registrerer")){clearPending();return List.of();}
         if(lastMoving>=0&&fix.elapsed()-lastMoving>MAX_IDLE_MS)clearPending();

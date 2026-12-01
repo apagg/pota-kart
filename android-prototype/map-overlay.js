@@ -1,12 +1,15 @@
 // Android-only map integration. The message listener is restricted to the local main frame.
 (()=>{
- let layer,section,catalogKey='',suppressGps=false,pendingGps=null,sequence=0;
+ let layer,section,catalogKey='',suppressGps=false,pendingGps=null,pendingOptions=null,sequence=0;
  const send=data=>window.PotaNative?.postMessage(JSON.stringify(data));
  function setup(){
   if(section)return;
   section=document.createElement('details');section.id='androidTrackSettings';section.className='color-settings';
-  section.innerHTML='<summary>Spor</summary><p class="small">Spor lagres automatisk når GPS er på, også med skjermen av. Punkter ved fart over 10 km/t utelates. Etter kjøring kreves 90 sekunder med bevegelse før lagring gjenopptas. Siste spor vises alltid; velg eldre spor i tillegg.</p><p id="androidTrackStatus" class="small" role="status"></p><div id="androidTrackList"></div><p class="small">Siste spor er rødt. Valgte eldre spor er lilla. Spor lagres på telefonen; eksporter dem før avinstallering.</p>';
-  const style=document.createElement('style');style.textContent='#androidTrackSettings{margin:0 0 12px}#androidTrackList .track-row{padding:10px 0;border-top:1px solid #dbe2ea}#androidTrackList label{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5}#androidTrackList input{flex:0 0 auto;width:22px;height:22px;margin:0}#androidTrackList .track-actions{display:flex;gap:8px;margin:6px 0 0 32px}#androidTrackList button{min-height:40px;padding:6px 12px}';document.head.append(style);
+  section.innerHTML='<summary>Spor</summary><label class="track-option"><input type="checkbox" id="androidRecordAllSpeeds"><span>Lagre spor over 10 km/t</span></label><p class="small" id="androidSpeedHelp"></p><label class="track-option"><input type="checkbox" id="androidAutoStop"><span>Slå av GPS automatisk etter 30 minutter</span></label><p class="small">Slår av GPS ved 30 minutter uten bevegelse eller brukbart signal, også med skjermen av. Sporene beholdes. Slå på GPS igjen manuelt. Dyp batterisparing kan forsinke stopp.</p><p class="small">Spor lagres automatisk når GPS er på. Siste spor vises alltid; velg eldre spor i tillegg.</p><p id="androidTrackStatus" class="small" role="status"></p><div id="androidTrackList"></div><p class="small">Siste spor er rødt. Valgte eldre spor er lilla. Spor lagres på telefonen; eksporter dem før avinstallering.</p>';
+  const style=document.createElement('style');style.textContent='#androidTrackSettings{margin:0 0 12px}#androidTrackSettings .track-option{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.4;min-height:48px}#androidTrackSettings .track-option input{flex:0 0 auto;width:22px;height:22px;margin:0}#androidTrackList .track-row{padding:10px 0;border-top:1px solid #dbe2ea}#androidTrackList label{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5}#androidTrackList input{flex:0 0 auto;width:22px;height:22px;margin:0}#androidTrackList .track-actions{display:flex;gap:8px;margin:6px 0 0 32px}#androidTrackList button{min-height:40px;padding:6px 12px}';document.head.append(style);
+  for(const [id,key] of [['androidRecordAllSpeeds','recordAllSpeeds'],['androidAutoStop','autoStop']]){
+   const check=document.getElementById(id);check.onchange=()=>{pendingOptions={token:Date.now()+'-'+(++sequence)};send({command:'setting',key,enabled:check.checked,...pendingOptions});};
+  }
   const mq=matchMedia('(max-width:700px)');
   const mount=()=>{const parent=document.getElementById(mq.matches?'mobileSettingsContent':'desktopSettings');parent.prepend(section);};
   mount();mq.addEventListener('change',mount);
@@ -18,9 +21,20 @@
    pendingGps={enabled,token:Date.now()+'-'+(++sequence)};send({command:'gps',...pendingGps});
   });
  }
+ window.potaAndroidStopGps=reason=>{
+  pendingGps=null;window.potaAndroidGpsEnabled=false;suppressGps=true;
+  try{if(typeof stopGps==='function')stopGps();}finally{suppressGps=false;}
+  const text=document.getElementById('gpsStatus');if(text&&reason)text.textContent=reason;
+ };
  function updateSettings(data){
+  if(!pendingOptions||pendingOptions.token===data.optionsToken){
+   pendingOptions=null;
+   document.getElementById('androidRecordAllSpeeds').checked=!!data.options?.recordAllSpeeds;
+   document.getElementById('androidAutoStop').checked=data.options?.autoStop!==false;
+   document.getElementById('androidSpeedHelp').textContent=data.options?.recordAllSpeeds?'Alle hastigheter lagres. Ingen ventetid etter kjøring.':'Punkter over 10 km/t utelates. Etter kjøring kreves minst 90 sekunder og 50 meters bevegelse før lagring gjenopptas.';
+  }
   const speed=Number.isFinite(data.speed)?' · '+data.speed.toLocaleString('nb-NO',{maximumFractionDigits:1})+' km/t':'';
-  document.getElementById('androidTrackStatus').textContent=(data.recording?data.status+' · '+data.points+' punkter':data.gps?'Starter GPS-opptak…':'GPS av – lagrede spor vises i kartet')+speed;
+  document.getElementById('androidTrackStatus').textContent=(data.recording?data.status+' · '+data.points+' punkter':data.gps?'Starter GPS-opptak…':(data.status?.startsWith('GPS stoppet automatisk')?data.status:'GPS av – lagrede spor vises i kartet'))+speed;
   const catalog=data.catalog||[],key=JSON.stringify(catalog);
   if(key===catalogKey)return;catalogKey=key;
   const list=document.getElementById('androidTrackList');list.replaceChildren();

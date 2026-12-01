@@ -29,6 +29,7 @@ public class BackgroundRecordingTest {
         LocationManager lm=(LocationManager)context.getSystemService(Context.LOCATION_SERVICE);
         lm.addTestProvider("gps",false,false,false,false,true,true,true,Criteria.POWER_LOW,Criteria.ACCURACY_FINE);lm.setTestProviderEnabled("gps",true);
         context.getSharedPreferences("state",0).edit().clear().commit();
+        TrackSettings.prefs(context).edit().clear().commit();
         for(File f:TrackStore.files(context))assertTrue(f.delete());
         // Two real saved tracks exercise latest+older selection before the new session has points.
         File older=new File(TrackStore.directory(context),"spor-1700000000000.csv"),last=new File(TrackStore.directory(context),"spor-1700000001000.csv");
@@ -37,7 +38,7 @@ public class BackgroundRecordingTest {
         try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)){
             waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&document.getElementById('androidTrackSettings')!==null");
             activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());assertFalse(a.mapPanel.getSettings().getAllowFileAccess());});
-            assertTrue(js(activity,"document.title").contains("0.13.2"));
+            assertTrue(js(activity,"document.title").contains("0.13.3"));
             assertEquals("true",js(activity,"document.body.classList.contains('mobile-layout')&&typeof PotaNative.postMessage==='function'&&typeof Android==='undefined'"));
             assertEquals("true",js(activity,"!document.querySelector('#androidTrackSettings canvas,#androidTrackSettings svg')&&!document.getElementById('androidTrackSettings').textContent.includes('Start nytt spor')"));
             waitJs(activity,"window.potaAndroidTrackState?.ids.length===1&&window.potaAndroidTrackState.ids[0]==='spor-1700000001000.csv'");

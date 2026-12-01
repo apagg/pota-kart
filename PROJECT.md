@@ -1,6 +1,6 @@
 # POTA-kart – prosjektkunnskap
 
-Sist gjennomgått: 2026-11-30. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
+Sist gjennomgått: 2026-12-01. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
 
 ## Start en ny arbeidsøkt
 1. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.2** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.3** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -332,3 +332,11 @@ WebView-kommunikasjon bruker AndroidX WebMessageListener, begrenset til appens l
 Brukertest viste at sporet startet ved bilstopp i kryss. Etter fart over 10 km/t skal lav fart og faktisk bevegelse bekreftes i minst 90 sekunder før lagring gjenopptas. Kandidatpunkter holdes i minnet; hele den bekreftede gåperioden tas med i nytt segment. Ny høy fart forkaster kandidatene. Vanlig oppstart til fots er umiddelbar. Siste spor og valgte eldre spor vises fortsatt som før.
 
 Bevegelsesfilteret krever minst 50 m samlet bevegelse mellom godkjente punkter med fart minst 0,5 m/s. Mer enn 15 s uten et slikt bevegelsespunkt, dårlig GPS, et GPS-hopp eller GPS-brudd forkaster kandidatene og starter bekreftelsen på nytt. Høyfartslåsen beholdes gjennom slike brudd og lagres i lokale preferanser ved endring, slik at GPS av/på/tjenestestart ikke omgår bekreftelsen. Ubetinget GPS-hopp med rapportert lav fart innfører ikke høyfartslås. GPS alene kan forveksle langsom kø med gange. Fysisk prøving gjenstår; automatisk aktivitetssensor inngår ikke. Felles versjon 0.13.2 i develop, main fortsatt 0.12.8.
+
+
+## Android 0.13.3 – valg for fart og automatisk GPS-stopp (godkjent 2026-12-01)
+Brukeren godkjente to lokale valg i Innstillinger → Spor: «Lagre spor over 10 km/t» standard av, og automatisk GPS-stopp etter 30 minutter uten bevegelse eller brukbart signal standard på. Med alle hastigheter på brukes ingen venting etter kjøring. Av beholder 0.13.2-regelen. GPS-kvalitets- og hoppfilter brukes i begge moduser; endring bryter segmentet og forkaster ubekreftede punkter uten å starte/stoppe GPS. Valgene gjelder umiddelbart og huskes i native preferanser gjennom WebView-/aktivitetsgjenskaping.
+
+Automatisk stopp har separate monotone frister for signal og bevegelse, også mens fartsfilteret utelater kjøring. Bevegelse krever forflytning fra et fast anker større enn maks(15 m, summen av oppgitte nøyaktigheter), med fart minst 0,2 m/s. Små avvik summeres ikke. Signalet må ha brukbar alder/nøyaktighet og passere hoppfilteret. Påslåing av tidsvalget starter en ny 30-minuttersperiode. Ingen automatisk gjenstart: kart-GPS/native tjeneste slås av, årsak beholdes og lagrede spor bevares. Aktivitetslytteren avslutter også WebViews GPS-watch i bakgrunnen; en gammel alarm starter aldri GPS.
+
+Tjenesten bruker handler, ELAPSED_REALTIME_WAKEUP listener-alarm og en privat idle-allowed vekkealarm. Ingen permanent wake lock eller særskilt alarmtillatelse. Androids dype batterisparing kan utsette levering etter fristen; fysisk test gjenstår. Enhetstester dekker eksakte 30-minuttersgrenser med simulert tid. Emulatoren aldres til noen sekunder før produksjonsfristen og tester faktisk alarm/timer med skjermen av; testen venter ikke reelle 30 minutter. Felles web/Android-versjon 0.13.3 i develop; main fortsatt 0.12.8.

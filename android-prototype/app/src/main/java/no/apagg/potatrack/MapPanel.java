@@ -67,13 +67,19 @@ final class MapPanel extends WebView {
     }
     void replyLocationPermission(){if(permission!=null){boolean allowed=owner.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED||owner.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED;permission.invoke(permissionOrigin,allowed,false);permission=null;}}
     void invalidateTracks(){signature="";}
+    void stopGps(String reason){
+        if(dead)return;generation++;signature="";
+        if(URL.equals(getUrl()))evaluateJavascript("window.potaAndroidStopGps && window.potaAndroidStopGps("+JSONObject.quote(reason)+")",null);
+        render(false);
+    }
     void render(boolean fit){
         if(dead||getVisibility()!=VISIBLE||!URL.equals(getUrl()))return;
         fitPending|=fit;
         File[] files=TrackStore.files(owner);Set<String> selected=owner.selectedTracks();
         boolean gps=owner.gpsEnabled(),active=TrackingService.active;String activeName=TrackingService.currentName,gpsToken=owner.gpsToken;
+        boolean allSpeeds=TrackSettings.allSpeeds(owner),autoStop=TrackSettings.autoStop(owner);String optionsToken=owner.optionsToken;
         String status=TrackingService.status;Double speed=TrackingService.speed;int count=TrackingService.points;
-        StringBuilder key=new StringBuilder(selected.toString()).append(gpsToken).append(gps).append(active).append(status).append(speed).append(count);
+        StringBuilder key=new StringBuilder(selected.toString()).append(optionsToken).append(allSpeeds).append(autoStop).append(gpsToken).append(gps).append(active).append(status).append(speed).append(count);
         for(File f:files)key.append('|').append(stamp(f));
         String next=key.toString();if(next.equals(signature)&&!fitPending)return;signature=next;int request=++generation;
         io.execute(()->{
@@ -91,7 +97,7 @@ final class MapPanel extends WebView {
                     catalog.put(new JSONObject().put("id",id).put("time",Long.parseLong(id.substring(5,id.length()-4))).put("points",rows.size()).put("latest",last).put("active",recording).put("selected",visible));
                     if(visible&&!rows.isEmpty())tracks.put(track(f,rows,last));
                 }
-                JSONObject data=new JSONObject().put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
+                JSONObject data=new JSONObject().put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("optionsToken",optionsToken).put("options",new JSONObject().put("recordAllSpeeds",allSpeeds).put("autoStop",autoStop)).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
                 post(()->{
                     if(dead||request!=generation)return;
                     try{
