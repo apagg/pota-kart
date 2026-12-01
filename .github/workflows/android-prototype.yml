@@ -2,7 +2,7 @@ name: Android POTA Kart
 on:
   push:
     branches: ['develop']
-    paths: ['android-prototype/**', 'scripts/prepare-android-assets.py', 'VERSION', '*.js', '*.css', '*.html', 'data/**', '.github/workflows/android-prototype.yml']
+    paths: ['android-prototype/**', 'scripts/prepare-android-assets.py', 'scripts/prepare-android-signing.py', 'VERSION', '*.js', '*.css', '*.html', 'data/**', '.github/workflows/android-prototype.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Read shared version
@@ -26,6 +26,24 @@ jobs:
           gradle-version: '8.11.1'
       - name: Build, unit tests and Android lint
         run: gradle -p android-prototype :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+      - name: Configure permanent release signing
+        env:
+          POTA_ANDROID_SIGNING: ${{ secrets.POTA_ANDROID_SIGNING }}
+        run: |
+          test -n "$POTA_ANDROID_SIGNING" || { echo 'Set the private POTA_ANDROID_SIGNING repository secret before publishing 0.13.4.'; exit 1; }
+          python3 scripts/prepare-android-signing.py
+      - name: Build signed upgrade fixture and final release
+        run: |
+          gradle -p android-prototype -PpotaUpgradeFixture :app:assembleRelease --stacktrace
+          cp android-prototype/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/pota-upgrade-fixture.apk"
+          gradle -p android-prototype -PpotaReleaseTest :app:assembleRelease :app:assembleReleaseAndroidTest :app:lintRelease --stacktrace
+          cp android-prototype/app/build/outputs/apk/release/app-release.apk pota-kart-${{ env.POTA_VERSION }}.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs pota-kart-${{ env.POTA_VERSION }}.apk > release-certificate.txt
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          expected=Path('android-prototype/signing-certificate.sha256').read_text().strip()
+          assert 'Signer #1 certificate SHA-256 digest: '+expected in Path('release-certificate.txt').read_text()
+          PYCODE
       - name: Enable emulator acceleration
         run: sudo chmod 666 /dev/kvm
       - name: Test background GPS and GPX on Android 15
@@ -40,17 +58,30 @@ jobs:
             gradle -p android-prototype :app:connectedDebugAndroidTest --stacktrace
             adb pull /sdcard/Download/pota-prototype-test.png android-prototype/screen.png
             adb pull /sdcard/Download/pota-map-test.png android-prototype/map-screen.png
-      - name: Prepare private test APK
-        run: |
-          cp android-prototype/app/build/outputs/apk/debug/app-debug.apk pota-kart-${{ env.POTA_VERSION }}-debug.apk
-          sha256sum pota-kart-${{ env.POTA_VERSION }}-debug.apk > pota-kart-${{ env.POTA_VERSION }}-debug.apk.sha256
+            adb uninstall no.apagg.potakart.test
+            adb uninstall no.apagg.potakart
+            adb install "$RUNNER_TEMP/pota-upgrade-fixture.apk"
+            adb install android-prototype/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+            adb shell am instrument -w -e class no.apagg.potatrack.UpgradeTest -e upgradePhase seed no.apagg.potakart.test/androidx.test.runner.AndroidJUnitRunner > android-prototype/upgrade-seed.txt
+            cat android-prototype/upgrade-seed.txt
+            grep -q 'OK (2 tests)' android-prototype/upgrade-seed.txt
+            adb shell am force-stop no.apagg.potakart
+            adb install -r pota-kart-${{ env.POTA_VERSION }}.apk
+            adb shell am instrument -w -e class no.apagg.potatrack.UpgradeTest -e upgradePhase verify no.apagg.potakart.test/androidx.test.runner.AndroidJUnitRunner > android-prototype/upgrade-verify.txt
+            cat android-prototype/upgrade-verify.txt
+            grep -q 'OK (2 tests)' android-prototype/upgrade-verify.txt
+      - name: Checksum the verified signed APK
+        run: sha256sum pota-kart-${{ env.POTA_VERSION }}.apk > pota-kart-${{ env.POTA_VERSION }}.apk.sha256
+      - name: Remove private signing material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pota-signing" "$RUNNER_TEMP/pota-upgrade-fixture.apk"
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: pota-kart-${{ env.POTA_VERSION }}-android
           path: |
-            pota-kart-${{ env.POTA_VERSION }}-debug.apk
-            pota-kart-${{ env.POTA_VERSION }}-debug.apk.sha256
+            pota-kart-${{ env.POTA_VERSION }}.apk
+            pota-kart-${{ env.POTA_VERSION }}.apk.sha256
             android-prototype/README.md
       - uses: actions/upload-artifact@v4
         if: always()
@@ -61,3 +92,5 @@ jobs:
             android-prototype/app/build/outputs/androidTest-results/
             android-prototype/screen.png
             android-prototype/map-screen.png
+            android-prototype/upgrade-*.txt
+            release-certificate.txt

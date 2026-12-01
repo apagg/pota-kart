@@ -7,10 +7,11 @@
   // diagnostic areas on every selection. Map/GPS/overlap calculations are separate.
   const renderDiagnostics=updateSelectionDiagnostics;
   updateSelectionDiagnostics=function(){
-    if(mq.matches&&!help.open)return;
+    if(mq.matches&&(!help.open||!document.getElementById('desktopSettings').open))return;
     return renderDiagnostics();
   };
   help.addEventListener('toggle',()=>{if(mq.matches&&help.open)updateSelectionDiagnostics();});
+  document.getElementById('desktopSettings').addEventListener('toggle',()=>{if(mq.matches&&help.open)updateSelectionDiagnostics();});
   const zoomNode=map.getContainer().querySelector('.leaflet-control-zoom'),zoomParent=zoomNode.parentNode;
   const gpsControl=L.control({position:'topright'});
   gpsControl.onAdd=()=>{const box=L.DomUtil.create('div','desktop-map-controls');box.appendChild(locateBtn);L.DomEvent.disableClickPropagation(box);L.DomEvent.disableScrollPropagation(box);return box;};

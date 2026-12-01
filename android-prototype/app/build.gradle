@@ -1,6 +1,11 @@
 plugins { id 'com.android.application' }
 def potaVersion = rootProject.file('../VERSION').text.trim()
 def potaParts = potaVersion.tokenize('.').collect { it.toInteger() }
+def sharedVersionCode = potaParts[0] * 1000000 + potaParts[1] * 1000 + potaParts[2]
+def signingReady = ['POTA_KEYSTORE','POTA_STORE_PASSWORD','POTA_KEY_PASSWORD','POTA_KEY_ALIAS'].every { System.getenv(it) }
+if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') } && !signingReady) {
+    throw new GradleException('Release requires the permanent POTA_ANDROID_SIGNING secret; no temporary signing fallback.')
+}
 android {
     namespace 'no.apagg.potatrack'
     compileSdk 35
@@ -8,10 +13,22 @@ android {
         applicationId 'no.apagg.potakart'
         minSdk 26
         targetSdk 35
-        versionCode potaParts[0] * 1000000 + potaParts[1] * 1000 + potaParts[2]
+        versionCode sharedVersionCode - (project.hasProperty('potaUpgradeFixture') ? 1 : 0)
         versionName potaVersion
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
+    testBuildType project.hasProperty('potaReleaseTest') ? 'release' : 'debug'
+    signingConfigs {
+        permanent {
+            if (signingReady) {
+                storeFile file(System.getenv('POTA_KEYSTORE'))
+                storePassword System.getenv('POTA_STORE_PASSWORD')
+                keyAlias System.getenv('POTA_KEY_ALIAS')
+                keyPassword System.getenv('POTA_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { if (signingReady) signingConfig signingConfigs.permanent } }
     buildFeatures { buildConfig true }
     sourceSets { main { assets.srcDir project.layout.buildDirectory.dir('generated/map-assets') } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

@@ -4,20 +4,16 @@
   const panel=$('infoPanel'),content=$('mobilePanelContent');
   const geometryResults=new Map(),geometryNote=$('mobileGeometryNote'),choices=$('mobileOverlapChoices');
   const mobileList=$('mobileSelectedList'),mobileActions=content.querySelector('.mobile-selected-actions');
-  const parkDetails=$('mobileParkDetails'),help=$('mobileHelp'),empty=$('mobileEmptySelection'),selectionGroup=content.querySelector('.mobile-selection-group');
+  const parkDetails=$('mobileParkDetails'),empty=$('mobileEmptySelection'),selectionGroup=content.querySelector('.mobile-selection-group');
   const searchRow=$('q').closest('.row');
   // Shared controls move only between declared destinations; both views are static HTML.
   const shared=[
     {node:searchRow,desktop:$('desktopSearchSlot'),mobile:$('mobileSearchPopover')},
-    {node:$('countryFilter').closest('.row'),desktop:$('desktopCountrySlot'),mobile:$('mobileSettingsContent')},
-    {node:$('parkDisplayMode').closest('.row'),desktop:$('desktopDisplaySlot'),mobile:$('mobileSettingsContent')},
-    {node:$('baseMapSelect').closest('.row'),desktop:$('desktopBasemapSlot'),mobile:$('mobileLayersContent')},
-    {node:$('multiMode').closest('.selectbar'),desktop:$('desktopMultiSlot'),mobile:$('mobileSettingsContent')},
+    {node:$('userSettings'),desktop:$('desktopUserSlot'),mobile:$('mobileSettingsContent')},
+    {node:$('mapSettings'),desktop:$('desktopMapSlot'),mobile:$('mobileSettingsContent')},
     {node:$('colorSettings'),desktop:$('desktopColorsSlot'),mobile:$('mobileSettingsContent')},
-    {node:$('activationSettings'),desktop:$('desktopActivationSlot'),mobile:$('mobileSettingsContent')},
-    {node:document.querySelector('.mapkey'),desktop:$('desktopLegendSlot'),mobile:$('mobileSettingsContent')},
-    {node:$('geometrySummary'),desktop:$('desktopGeometrySlot'),mobile:$('mobileSettingsContent')},
-    {node:$('gpsStatus'),desktop:$('desktopGpsStatusSlot'),mobile:$('mobileSettingsContent')}
+    {node:$('trackSettingsSlot'),desktop:$('desktopTracksSlot'),mobile:$('mobileSettingsContent')},
+    {node:$('desktopHelp'),desktop:$('desktopHelpSlot'),mobile:$('mobileSettingsContent')}
   ];
   let current=null,view='park',expanded=false,enabled=false;
   function syncActivationCount(){
@@ -61,15 +57,15 @@
     empty.hidden=count>0;
     const isPark=view==='park';
     $('mobileParkRef').textContent=isPark&&current?current.p.reference:'';
-    $('mobileParkTitle').textContent=isPark?(current?current.p.name:'Velg en POTA-park'):view==='overlap'?'Velg POTA-park':view==='layers'?'Karttype':'Innstillinger';
-    $('mobileParkType').textContent=isPark?'Trykk på et område, en sti eller et punkt':view==='overlap'?'Flere parker her – trykk på parken du ønsker':view==='layers'?'Velg bakgrunnskart':'Land, visning, flervalg og hjelp';
+    $('mobileParkTitle').textContent=isPark?(current?current.p.name:'Velg en POTA-park'):view==='overlap'?'Velg POTA-park':'Innstillinger';
+    $('mobileParkType').textContent=isPark?'Trykk på et område, en sti eller et punkt':view==='overlap'?'Flere parker her – trykk på parken du ønsker':'Velg en innstilling';
     $('mobileParkType').hidden=!!(isPark&&current);
     $('mobileParkSummary').hidden=!isPark||!current;
     renderParkDetails();
     if(current)$('mobilePotaLink').href='https://pota.app/#/park/'+encodeURIComponent(current.p.reference);
     if(current){const personal=$('mobilePersonalActivation');personal.dataset.personalActivation=current.p.reference;personal.hidden=typeof parkActivations==='undefined'||!parkActivations.statusText(current.p.reference);personal.textContent=typeof parkActivations==='undefined'?'':parkActivations.statusText(current.p.reference);}
     syncActivationCount();
-    $('mobileLayers').setAttribute('aria-expanded',String(view==='layers'&&expanded));
+    $('mobileLayers').setAttribute('aria-expanded',String(view==='settings'&&expanded&&$('mapSettings').open));
     panel.dataset.mobileView=view;panel.classList.toggle('sheet-expanded',expanded);
     $('mobileHandle').setAttribute('aria-expanded',String(expanded));
     $('mobileHandle').setAttribute('aria-label',expanded?'Minimer parkboksen':'Utvid parkboksen');
@@ -83,13 +79,14 @@
   function openView(next,full=true){view=next;expanded=full;closeSearch();panel.classList.remove('hidden');update();content.scrollTop=0;}
   function activate(){
     enabled=mq.matches;document.body.classList.toggle('mobile-layout',enabled);
-    if(enabled){for(const x of shared)x.mobile===$('mobileSettingsContent')?x.mobile.insertBefore(x.node,help):x.mobile.appendChild(x.node);panel.classList.remove('hidden');$('showPanel').classList.remove('visible');update();}
+    if(enabled){for(const x of shared)x.mobile.appendChild(x.node);panel.classList.remove('hidden');$('showPanel').classList.remove('visible');update();}
     else{for(const x of shared)x.desktop.appendChild(x.node);for(const child of content.children)child.hidden=true;empty.hidden=true;selectionGroup.hidden=true;mobileList.hidden=true;mobileActions.hidden=true;parkDetails.hidden=true;choices.hidden=true;if(view==='overlap'){view='park';expanded=false;}closeSearch();panel.classList.remove('hidden');}
     map.invalidateSize({pan:false});
   }
   $('mobileSearch').onclick=()=>{const open=$('mobileSearchPopover').hidden;$('mobileSearchPopover').hidden=!open;$('mobileSearch').setAttribute('aria-expanded',String(open));if(open)$('q').focus();};
   $('mobileSearchClose').onclick=closeSearch;
-  $('mobileLayers').onclick=()=>{openView('layers');$('baseMapSelect').focus();};
+  $('mobileLayers').onclick=()=>{openView('settings');$('mapSettings').open=true;update();$('baseMapSelect').focus();};
+  $('mapSettings').addEventListener('toggle',()=>{$('mobileLayers').setAttribute('aria-expanded',String(enabled&&view==='settings'&&expanded&&$('mapSettings').open));});
   $('mobileLocate').onclick=()=>{$('locateBtn').click();};
   function syncMobileGps(){
     const active=$('locateBtn').getAttribute('aria-pressed')==='true',button=$('mobileLocate');

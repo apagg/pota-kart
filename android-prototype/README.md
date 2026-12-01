@@ -1,12 +1,14 @@
-# POTA Kart 0.13.3 for Android
+# POTA Kart 0.13.4 for Android
 
 Felles versjonsnummer med webkartet fra `VERSION`. Hovedkartet på main står på 0.12.8. Android 8.0+ med oppdatert Android System WebView.
 
 ## Installering
 
-Last ned `pota-kart-0.13.3-debug.apk` fra den grønne **Android POTA Kart**-kjøringen. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
+Last ned `pota-kart-0.13.4.apk` fra den grønne **Android POTA Kart**-kjøringen. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
 
-APK-en er debug-signert. Nye bygg kan ha en annen debug-signatur, så **eksporter gamle spor før eventuell avinstallering**. Permanent oppdateringssignering avtales før ordinær distribusjon.
+Fra 0.13.4 bruker publiserte APK-er én fast privat signeringsnøkkel og samme app-ID. Senere versjoner kan installeres som **Oppdater**, med lokale spor og innstillinger bevart. Tidligere debug-nøkler ble ikke bevart i byggevedlegg; privatnøkkelen kan ikke gjenopprettes fra APK. Overgangen fra 0.13.3 kan derfor kreve én siste avinstallering. **Eksporter gamle spor først.**
+
+Under **Innstillinger**: Bruker → Kart → Kartfarger → Spor → Hjelp. Bakgrunnskart ligger under Kart; tegnforklaringen ligger under Hjelp. Karttypeknappen åpner Kart.
 
 ## Kart og spor
 
@@ -40,3 +42,10 @@ JDK 17, Gradle 8.11.1, Android SDK/Build Tools 35, AGP 8.9.2. Kjør `gradle :app
 CI prøver de nye innstillingenes standardverdier/persistens, lagring av kjøring, endring uten forbindelseslinjer, valgfri automatisk stopp og avslutning av kart-GPS med skjermen av. 30-minuttersgrensene prøves med simulert monoton tid i enhetstester; emulatoren aldres til noen sekunder før fristen og bruker deretter produksjonens timer/AlarmManager uten endret tidsinnstilling. CI prøver også pakket kart og parksøk, automatisk opptak fra kartets GPS, fortsatt opptak ved pauset kartfølging og skjerm av, trafikkstopp, 90-sekunders bekreftelse/tilbakeføring/segmenter/GPX, siste spor + eldre valg, gjenskaping, GPS-avslutning og avvisning av iframe-kommandoer. Full PC-/mobiltest av webkartet går separat. Emulatoren erstatter ikke fysisk telefon-/batteritest.
 
 WebView bruker lokal HTTPS via WebViewAssetLoader, uten filtilgang. AndroidX WebMessageListener godtar bare appens lokale opprinnelse og hovedramme. En begrenset kommandoliste styrer GPS, sporvalg, eksport og sletting med validerte filnavn. Eksterne lenker åpnes utenfor WebView. Native GPS-tjeneste/lagring fungerer uavhengig av kartets livssyklus.
+
+
+## Permanent signering og oppgraderingstest
+
+Repository-secret **POTA_ANDROID_SIGNING** inneholder privat JSON med feltene `keystore` (base64 PKCS12), `storePassword`, `keyPassword` og `alias`. Bevar den private sikkerhetskopien utenfor det offentlige repoet. Ingen private nøkler eller passord følger APK, rapporter eller GitHub-utgivelsen. Det offentlige sertifikatets SHA256 ligger i `signing-certificate.sha256`; workflowen avviser feil nøkkel og bruker aldri tilfeldig debug-signering som reserve for release.
+
+`prepare-android-signing.py` skriver nøkkelen i runnerens private midlertidige mappe og maskerer hemmelighetene. Release og oppgraderingsfixture signeres med samme nøkkel. Fixture har kun ett lavere versionCode, bygget fra samme kode; den publiseres ikke. Emulatoren legger inn CSV-spor, synlighetsvalg, farts-/GPS-valg, kallesignal, kartfarge og bakgrunnskart. Den installerer den endelige APK-en med `adb install -r` uten avinstallering mellom seed/verify, og kontrollerer at data og brukerfelter er bevart. Dette tester fremtidig oppdateringsmekanisme, ikke kompatibilitet med den gamle midlertidige debug-nøkkelen.

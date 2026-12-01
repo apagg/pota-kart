@@ -38,7 +38,13 @@ public class BackgroundRecordingTest {
         try(ActivityScenario<MainActivity> activity=ActivityScenario.launch(MainActivity.class)){
             waitJs(activity,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.length>5000&&document.getElementById('androidTrackSettings')!==null");
             activity.onActivity(a->{assertTrue("Map needs visible height",a.mapPanel.getHeight()>200);assertTrue(a.mapPanel.isShown());assertFalse(a.mapPanel.getSettings().getAllowFileAccess());});
-            assertTrue(js(activity,"document.title").contains("0.13.3"));
+            assertTrue(js(activity,"document.title").contains("0.13.4"));
+            js(activity,"document.getElementById('mobileSettings').click();true");
+            assertEquals("\"Bruker|Kart|Kartfarger|Spor|Hjelp\"",js(activity,"Array.from(document.querySelectorAll('#mobileSettingsContent details > summary')).map(x=>x.textContent.trim()).join('|')"));
+            assertEquals("true",js(activity,"document.querySelector('#mapSettings #baseMapSelect')!==null&&document.querySelector('#desktopHelp .mapkey')!==null&&!document.getElementById('mapSettings').open"));
+            js(activity,"document.getElementById('mapSettings').open=true;document.getElementById('baseMapSelect').value='topo';document.getElementById('baseMapSelect').dispatchEvent(new Event('change'));true");
+            assertEquals("true",js(activity,"baseMapSelect.value==='topo'&&activeBase===baseLayers.topo&&localStorage.getItem('potaBaseMap')==='topo'"));
+            js(activity,"document.getElementById('mobileSheetClose').click();true");
             assertEquals("true",js(activity,"document.body.classList.contains('mobile-layout')&&typeof PotaNative.postMessage==='function'&&typeof Android==='undefined'"));
             assertEquals("true",js(activity,"!document.querySelector('#androidTrackSettings canvas,#androidTrackSettings svg')&&!document.getElementById('androidTrackSettings').textContent.includes('Start nytt spor')"));
             waitJs(activity,"window.potaAndroidTrackState?.ids.length===1&&window.potaAndroidTrackState.ids[0]==='spor-1700000001000.csv'");

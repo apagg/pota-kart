@@ -1,5 +1,8 @@
 # POTA-kart – gjeldende status
 
+## Pågående 0.13.4 – innstillinger og oppdaterbar APK
+Godkjent opprydding og bakgrunnskart under Kart er implementert i develop-kandidaten. Fast signering, offentlig sertifikatkontroll og faktisk oppgraderingstest er implementert; privat sikkerhetskopi er opprettet. GitHub-secret må settes før signert bygg kan verifiseres. PC-/mobil-/Android-CI, visuell kontroll og direkte APK-levering gjenstår. Ingen ferdigmelding eller main-sammenslåing.
+
 Oppdatert: 2026-12-01. GitHub er fasiten: main er stabil hovedversjon, develop er aktiv arbeidsgren. Dette dokumentet er et **øyeblikksbilde**, ikke en kronologisk logg.
 
 ## Nå

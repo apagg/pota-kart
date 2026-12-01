@@ -1,3 +1,9 @@
 .geometry-source-cache/
 __pycache__/
 node_modules/
+
+# Private Android signing material must never be committed.
+*.jks
+*.keystore
+*.p12
+*signering-privat.json

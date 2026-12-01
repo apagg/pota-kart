@@ -82,3 +82,9 @@ Godkjent 2026-12-01: gjennomføres ved neste versjon, ikke som et nytt appbygg n
 - [ ] Behold app-ID og felles versjonsøkning slik at fremtidige APK-er installeres som Oppdater og bevarer spor/innstillinger.
 - [ ] Test en faktisk oppgradering uten avinstallering i emulator, med kontroll av bevarte spor og innstillinger, før levering.
 - [ ] Fortsett direkte APK-nedlasting fra GitHub etter grønne kontroller.
+
+
+## 0.13.4 – innstillinger (godkjent 2026-12-01)
+- [x] Implementer Bruker, Kart med bakgrunnskart, Kartfarger, Spor og Hjelp med tegnforklaring.
+- [ ] Fullfør PC-/mobil-/Android-CI og visuell kontroll av grupper og bevarte innstillinger.
+- [ ] Sett repository-secret POTA_ANDROID_SIGNING fra privat sikkerhetskopi; fullfør signert oppgraderingsprøve og direkte APK-levering.

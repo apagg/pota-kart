@@ -10,9 +10,7 @@
   for(const [id,key] of [['androidRecordAllSpeeds','recordAllSpeeds'],['androidAutoStop','autoStop']]){
    const check=section.querySelector('#'+id);check.onchange=()=>{pendingOptions={token:Date.now()+'-'+(++sequence)};send({command:'setting',key,enabled:check.checked,...pendingOptions});};
   }
-  const mq=matchMedia('(max-width:700px)');
-  const mount=()=>{const parent=document.getElementById(mq.matches?'mobileSettingsContent':'desktopSettings');parent.prepend(section);};
-  mount();mq.addEventListener('change',mount);
+  document.getElementById('trackSettingsSlot').appendChild(section);
   document.addEventListener('pota:gps',e=>{
    if(suppressGps)return;
    // Dragging only pauses following. Recording follows the active GPS watch.

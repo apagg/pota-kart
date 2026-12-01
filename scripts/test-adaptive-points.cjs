@@ -57,7 +57,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await zoom(10.5);await expectPoints(false);await zoom(10);await expectPoints(true);
  // Panning, resize and overview/detail changes cannot change a park's full extent.
  await page.evaluate(async()=>{map.panBy([30,0],{animate:false});await atlasRefresh()});await expectPoints(true);
- await page.locator('#desktopSettings').evaluate(e=>e.open=true);await page.selectOption('#countryFilter','SE');
+ await page.locator('#desktopSettings').evaluate(e=>e.open=true);await page.locator('#mapSettings').evaluate(e=>e.open=true);await page.selectOption('#countryFilter','SE');
  await page.waitForFunction(()=>layers.pts.hasLayer(potaMarkers.find(x=>x.reference==='SE-ZOOM-SMALL').marker));
  assert(await page.evaluate(()=>potaMarkers.filter(x=>x.country==='NO').every(x=>!layers.pts.hasLayer(x.marker))));
  await page.selectOption('#countryFilter','ALL');

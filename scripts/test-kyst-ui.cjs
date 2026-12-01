@@ -51,7 +51,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  }
  // The technical section must show the current selection when explicitly opened.
  await page.evaluate(async()=>{multiMode.checked=true;multiMode.dispatchEvent(new Event('change'));clearSelectedParks();clearSelection();lastSelectedRef=null;await showLink(pota.find(p=>p.reference==='NO-3198'),false,false);});
- await page.locator('.info-more > summary').click();
+ await page.locator('#desktopSettings').evaluate(e=>e.open=true);await page.locator('.info-more > summary').click();
  await page.waitForFunction(()=>kystMetaCalls>0&&document.querySelector('#overlapDiag').textContent.includes('NO-3198'));
  assert.doesNotMatch(await page.locator('#overlapDiag').innerText(),/NO-2542/);
  await page.locator('.info-more > summary').click();
