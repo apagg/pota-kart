@@ -50,7 +50,7 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 
 ## Android 0.13.0
 0.13.0 har grønne PC-/mobil-/Android-kontroller og test-APK er levert.
-- [ ] Brukertest 0.13.2: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
+- [ ] Brukertest 0.13.3: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
 - [ ] Avtal permanent APK-signering før ordinære oppdateringer/distribusjon.
 
 
@@ -71,5 +71,5 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 ## Android 0.13.3 – fartsvalg og GPS-stopp
 - [x] Godkjent standard av for lagring over 10 km/t og standard på for valgfri automatisk stopp ved 30 minutter uten bevegelse eller signal.
 - [x] Implementert innstillinger/persistens, fartsmoduser, bevegelses-/signalfrister og avslutning av native/kart-GPS med bevarte spor.
-- [ ] Fullfør enhetstester/lint, Android 15-emulator og PC-/mobilkontroller; lever APK/ZIP etter grønne resultater.
+- [x] 19 enhetstester/lint, tre Android 15-emulatorprøver og PC-/mobilkontroller bestått; APK/ZIP 0.13.3 gjort tilgjengelig, se STATUS.
 - [ ] Fysisk test av begge fartsvalg, 30 minutters stillstand/signaltap med skjermen av og Androids dype batterisparing.
