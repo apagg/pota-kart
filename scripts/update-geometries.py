@@ -236,6 +236,10 @@ def main():
   print('Source errors:',source_errors,flush=True)
   for p in parks:
    ref=p['reference']
+   # Reviewed coastal datasets override these atlas records at every zoom.
+   # Retain their existing records instead of rebuilding from obsolete GIS routes.
+   if ref in ('NO-2542','NO-2590','NO-2641') and ref in old:
+    entries[ref]=old[ref];continue
    try:
     if cc=='NO':
      sid=source_id(p);prefix=sid[:2]
@@ -262,7 +266,11 @@ def main():
     else:
      kind='n2000' if 'natura 2000' in p['name'].lower() else 'national';r=se_match(p,catalogs[kind]);r['source']=kind
     if not valid(r.get('geometry')):raise ValueError('Invalid geometry')
-    r['sourceWebsite']=p.get('website');entries[ref]=r
+    r['sourceWebsite']=p.get('website')
+    prior=old.get(ref)
+    stable=lambda x:{k:v for k,v in x.items() if k not in ('verifiedDate','updateWarning')}
+    if prior and stable(prior)==stable(r):r['verifiedDate']=prior.get('verifiedDate',r['verifiedDate'])
+    entries[ref]=r
    except Exception as e:
     errors[ref]=str(e)
     if ref in entries:entries[ref]['updateWarning']=str(e)

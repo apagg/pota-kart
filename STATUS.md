@@ -1,5 +1,8 @@
 # POTA-kart – gjeldende status
 
+## Pågående 0.13.5 – daglige parkdata
+Godkjent omfang er dokumentert i PROJECT/TODO. Content-addressed datasettbygger og daglig refresh-workflow er implementert i develop-kandidaten; fem lokale protokolltester samt geometri-/kyststikontroller består. Android-cachelager og integrasjon er under arbeid. Automatisk dagsplan på standardgrenen krever egen avklaring. Ingen 0.13.5-APK er levert.
+
 ## 0.13.4 – levert testversjon i develop
 - **Innstillinger:** Bruker → Kart → Kartfarger → Spor (Android) → Hjelp. Kart har land, bakgrunnskart, visning og flervalg; karttypeknappen åpner Kart. Tegnforklaring ligger under Hjelp. Kartfarger/Spor har samme funksjoner. Skjermbilder er visuelt kontrollert på PC, mobil og Android.
 - **Web/Pages:** Verify POTA map 46692723752 ved 26d2121006a595bf8ca06130dbaca097fc9a4258 = completed/success, inkludert full PC-/mobil-/GPS-/geometri-/farge-/overlapps-/aktiverings-/stisuite og ny innstillingstest. Isolert test/develop ble publisert i main-preview 2a072f65e877598dd5aef30350cb044a4672fc24; Pages 46693507373 = completed/success. Stabil main-rot er fortsatt 0.12.8, uten sammenslåing.

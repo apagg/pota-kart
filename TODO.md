@@ -91,3 +91,11 @@ Godkjent for neste versjon 2026-12-01; implementert og verifisert i 0.13.4. Fast
 - [x] Sett repository-secret POTA_ANDROID_SIGNING fra privat sikkerhetskopi; fullfør signert oppgraderingsprøve og direkte APK-levering.
 
 - [x] Ved APK-levering: oppdater publisher til signert filnavn uten -debug og bruk siste grønne Android-run-ID. 0.13.4-APK er levert som GitHub-prerelease.
+
+
+## 0.13.5 – godkjent daglig katalog og parkgrenser
+- [ ] Publiser/test samlet verifisert datasett fra develop med bevarte spesialstier.
+- [ ] Android: daglig kontroll i forgrunnen, varig cache, kontrollsummer, atomisk aktivering og fallback.
+- [ ] Vis kontroll-/publiseringstid under Kart og behold kart/GPS/utvalg ved ny kartøkt.
+- [ ] Avklar og aktiver isolert daglig scheduler på GitHubs standardgren; app/data forblir develop.
+- [ ] Full PC-/mobil-/Android-CI, faktisk oppgradering fra publisert 0.13.4 og direkte signert APK.
