@@ -1,0 +1,45 @@
+name: Update verified develop park dataset
+on:
+  schedule:
+    - cron: '43 3 * * *'
+  push:
+    branches: [develop]
+    paths: ['scripts/park-dataset.py', 'scripts/update-geometries.py', '.github/workflows/park-data-update.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: verified-develop-park-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+      - uses: actions/cache@v4
+        with:
+          path: .geometry-source-cache
+          key: daily-geometry-${{ github.run_id }}
+          restore-keys: daily-geometry-
+      - name: Refresh official sources and build coherent dataset
+        run: python3 scripts/park-dataset.py --refresh
+      - name: Verify geometry, protected trails and update protocol
+        run: |
+          python3 scripts/test-geometries.py
+          python3 scripts/test-oslofjorden-coast.py
+          python3 scripts/test-park-dataset.py
+      - name: Publish verified data on develop
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data park-data
+          git diff --cached --quiet || git commit -m 'Refresh validated develop park catalogue and boundaries'
+          git pull --rebase origin develop
+          python3 scripts/test-geometries.py
+          python3 scripts/test-oslofjorden-coast.py
+          python3 scripts/test-park-dataset.py
+          git push origin HEAD:develop
