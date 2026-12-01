@@ -1,5 +1,11 @@
 # POTA-kart – dokumentasjonshistorikk
 
+## 2026-12-01 – 0.13.4 levert med fast signering og ryddige innstillinger
+Bruker, Kart (inkludert bakgrunnskart), Kartfarger, Spor og Hjelp med tegnforklaring er implementert. Web/PC/mobil Verify 46692723752 og Pages 46693507373 besto. Android 46703521821 ved 12ba03e078cac8b206a32d736161783b937f38d9 besto 19 enhetstester, lint/bygg, tre GPS-/UI-prøver og signert install-r-oppgradering med bevarte spor, valg og WebView-data. Seed fikk eksplisitt posisjonstillatelse som de øvrige Android-testene; testoppryddingen håndterer allerede fjernet instrumenteringspakke. En tidligere kjøring ble erstattet etter Maven Central HTTP 429. Ingen produksjonskode ble endret i disse testrettingene.
+
+Fast nøkkel/privat backup og secret er satt; offentlig sertifikat kontrolleres i CI. Publisher 46705191732 leverte original APK som prerelease v0.13.4-develop og verifiserte anonym nedlasting/byte-identitet. 27445079 byte, SHA256 5427ac7fb387ac7e263e59093480aec29bb981a25ad36e99f57831916230128a. Main-rot står på 0.12.8. Overgang fra gammel debug-nøkkel kan kreve én siste reinstallasjon med eksport først; fysisk GPS-/batteriprøving gjenstår. Se STATUS for lenker/vedlegg.
+
+
 ## 2026-12-01 – 0.13.4 innstillinger, signering venter på engangsoppsett
 Godkjent omfang: Bruker for kallesignaler, Kart for land/bakgrunnskart/visning/flervalg, Kartfarger og Spor beholdt, tegnforklaring under Hjelp. Felles responsive seksjoner og Kart-snarvei implementert. Verify POTA map 46692723752 ved 26d2121006a595bf8ca06130dbaca097fc9a4258 fullførte med success; Kart/Hjelp visuelt kontrollert på PC/mobil. To tidligere testkjøringer ble erstattet etter tilpasning av skjult Hjelp-tekst og kartklikk over den høyere innstillingsfanen.
 

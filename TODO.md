@@ -50,7 +50,7 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 
 ## Android 0.13.0
 0.13.0 har grønne PC-/mobil-/Android-kontroller og test-APK er levert.
-- [ ] Brukertest 0.13.3: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
+- [ ] Brukertest 0.13.4: GPS-knappen, Innstillinger → Spor, siste spor + valgte eldre, søk/innstillinger på faktisk telefon.
 - Fast APK-signering er godkjent for neste versjon 0.13.4; se oppgavene nedenfor.
 
 
@@ -75,19 +75,19 @@ Android-prototype 0.1.0 er bygget og testet i develop; Brukeren bekrefter at app
 - [ ] Fysisk test av begge fartsvalg, 30 minutters stillstand/signaltap med skjermen av og Androids dype batterisparing.
 
 
-## Neste versjon 0.13.4 – oppdaterbar Android-app
-Godkjent for neste versjon 2026-12-01; implementering i 0.13.4 pågår nå. Publisering venter på privat GitHub-secret og grønne kontroller.
+## Android 0.13.4 – oppdaterbar app (fullført)
+Godkjent for neste versjon 2026-12-01; implementert og verifisert i 0.13.4. Fast signering, oppgraderingstest og direkte APK-levering er fullført med grønne kontroller; se STATUS.
 - [x] Undersøkt: gammel midlertidig debug-nøkkel er ikke bevart og kan ikke hentes fra APK; planlegg eventuell engangsovergang med eksport av gamle spor før avinstallering.
-- [ ] Innfør én fast privat signeringsnøkkel med sikker lagring og sikkerhetskopi, uten private nøkler/passord i offentlig repo eller byggevedlegg.
-- [ ] Behold app-ID og felles versjonsøkning slik at fremtidige APK-er installeres som Oppdater og bevarer spor/innstillinger.
-- [ ] Test en faktisk oppgradering uten avinstallering i emulator, med kontroll av bevarte spor og innstillinger, før levering.
-- [ ] Fortsett direkte APK-nedlasting fra GitHub etter grønne kontroller.
+- [x] Innfør én fast privat signeringsnøkkel med sikker lagring og sikkerhetskopi, uten private nøkler/passord i offentlig repo eller byggevedlegg.
+- [x] Behold app-ID og felles versjonsøkning slik at fremtidige APK-er installeres som Oppdater og bevarer spor/innstillinger.
+- [x] Test en faktisk oppgradering uten avinstallering i emulator, med kontroll av bevarte spor og innstillinger, før levering.
+- [x] Fortsett direkte APK-nedlasting fra GitHub etter grønne kontroller.
 
 
 ## 0.13.4 – innstillinger (godkjent 2026-12-01)
 - [x] Implementer Bruker, Kart med bakgrunnskart, Kartfarger, Spor og Hjelp med tegnforklaring.
 - [x] Full PC-/mobil-CI og visuell kontroll av Kart/Hjelp; Verify POTA map 46692723752 success.
-- [ ] Fullfør Android-emulatorprøver av innstillinger og signert oppgradering etter secret-oppsett.
-- [ ] Sett repository-secret POTA_ANDROID_SIGNING fra privat sikkerhetskopi; fullfør signert oppgraderingsprøve og direkte APK-levering.
+- [x] Fullfør Android-emulatorprøver av innstillinger og signert oppgradering etter secret-oppsett.
+- [x] Sett repository-secret POTA_ANDROID_SIGNING fra privat sikkerhetskopi; fullfør signert oppgraderingsprøve og direkte APK-levering.
 
-- [ ] Ved APK-levering: oppdater publisher til signert filnavn uten -debug og bruk siste grønne Android-run-ID. Ingen 0.13.4-APK er levert ennå.
+- [x] Ved APK-levering: oppdater publisher til signert filnavn uten -debug og bruk siste grønne Android-run-ID. 0.13.4-APK er levert som GitHub-prerelease.
