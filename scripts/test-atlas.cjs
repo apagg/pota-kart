@@ -166,7 +166,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert.equal(await page.locator('#mobileParkSummary').isVisible(),true);assert.equal(await page.locator('#mobilePotaLink').getAttribute('href'),'https://pota.app/#/park/'+mobileMissing);
  await page.evaluate(ref=>{selectedParks.get(ref).marker.openTooltip()},mobileMissing);assert.equal(await page.locator('.pota-point-tooltip:visible').count()>0,true);assert.equal(await page.locator('.leaflet-popup:visible').count(),0);
  await page.click('#mobileLayers');
- await page.mouse.click(pointScreen.x,pointScreen.y);await page.waitForFunction(ref=>document.querySelector('#mobileParkRef').textContent===ref&&document.querySelector('#infoPanel').dataset.mobileView==='park',mobileMissing);
+ // The combined settings sheet is taller than the former basemap-only sheet.
+ // Keep the actual map hit target above the sheet while testing park selection.
+ const pointAboveSettings=await page.evaluate(ref=>{
+  const marker=potaMarkers.find(x=>x.reference===ref).marker,r=map.getContainer().getBoundingClientRect();
+  let p=map.latLngToContainerPoint(marker.getLatLng());const top=document.getElementById('infoPanel').getBoundingClientRect().top-r.top;
+  map.panBy([0,Math.max(0,p.y-top+40)],{animate:false});p=map.latLngToContainerPoint(marker.getLatLng());return {x:r.left+p.x,y:r.top+p.y};
+ },mobileMissing);
+ await page.mouse.click(pointAboveSettings.x,pointAboveSettings.y);await page.waitForFunction(ref=>document.querySelector('#mobileParkRef').textContent===ref&&document.querySelector('#infoPanel').dataset.mobileView==='park',mobileMissing);
  assert.equal(await page.locator('#mobileNotice').isVisible(),false);assert.equal(await page.locator('.leaflet-popup:visible').count(),0);
  assert.equal(await page.locator('#mobileNotice').isVisible(),false);assert.equal(await page.locator('#mobileGeometryNote').isVisible(),false);
  await page.click('#mobileHandle');assert.equal(await page.locator('#mobileGeometryNote').isVisible(),true);assert.equal(await page.locator('#mobileGeometryNote').innerText(),'Geometri mangler – parken vises som punkt');
