@@ -8,7 +8,7 @@ on:
       run_id:
         description: 'Successful Android POTA Kart run to publish'
         required: true
-        default: '46703521821'
+        default: '46742881947'
 permissions:
   contents: write
   actions: read
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      PUBLISH_RUN_ID: ${{ inputs.run_id || '46703521821' }}
+      PUBLISH_RUN_ID: ${{ inputs.run_id || '46742881947' }}
     steps:
       - name: Verify successful develop build
         run: |
@@ -45,9 +45,11 @@ jobs:
           python3 - <<'PY'
           import json
           comparison=json.load(open('comparison.json'))
-          allowed={'PROJECT.md','STATUS.md','TODO.md','HISTORY.md','README.md','.github/workflows/publish-android-apk.yml'}
+          allowed={'PROJECT.md','STATUS.md','TODO.md','HISTORY.md','README.md','android-prototype/README.md','.github/workflows/publish-android-apk.yml','.github/workflows/park-data-update.yml'}
           assert comparison['status'] in ('ahead','identical')
-          assert all(x['filename'] in allowed for x in comparison['files'])
+          # Daily server data is validated independently; the original APK is never rebuilt here.
+          assert len(comparison['files'])<300, 'Comparison truncated; inspect the complete diff before publishing'
+          assert all(x['filename'] in allowed or x['filename'].startswith(('data/','park-data/')) for x in comparison['files'])
           PY
       - name: Download original APK and verify checksum
         run: |
@@ -67,7 +69,9 @@ jobs:
 
           Original APK fra grønn [Android-kjøring](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PUBLISH_RUN_ID), kildekode $POTA_SOURCE_SHA. APK-en er kopiert uten nytt bygg og kontrollert mot byggingens SHA256-fil.
 
-          Installer APK-filen direkte fra vedleggene. APK-en bruker prosjektets faste signeringsnøkkel. Senere versjoner kan installeres som Oppdater med lokale data bevart. Ved overgang fra eldre debug-signert utgave kan én siste avinstallering være nødvendig; eksporter gamle spor først. Oppgradering med adb install -r og bevarte spor og innstillinger er kontrollert i emulator.
+          0.13.5 kontrollerer parkkatalog og verifiserte parkgrenser én gang per dag når appen er i bruk. Bare endrede filer lastes ned. Lagrede data virker uten nett, og mislykket oppdatering beholder siste komplette versjon. Nye data brukes ved neste åpning/retur til kartet; datastatus vises under Innstillinger → Kart.
+
+          Installer APK-filen direkte fra vedleggene. Fra publisert 0.13.4 kan denne installeres som Oppdater med spor og innstillinger bevart. APK-en bruker prosjektets faste signeringsnøkkel. Senere versjoner kan installeres som Oppdater med lokale data bevart. Ved overgang fra eldre debug-signert utgave kan én siste avinstallering være nødvendig; eksporter gamle spor først. Oppgradering fra den faktiske publiserte 0.13.4-APK-en med adb install -r og bevarte spor og innstillinger er kontrollert i emulator.
           NOTES
           if gh release view "$POTA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release download "$POTA_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$POTA_APK" --dir existing
