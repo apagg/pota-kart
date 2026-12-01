@@ -106,3 +106,9 @@ html,body,#map{height:100%;margin:0}body{font:14px system-ui,-apple-system,Blink
 .color-settings-grid .color-disabled{opacity:.55}
 
 .fill-settings{margin:14px 0}.fill-settings label{display:flex;justify-content:space-between;gap:12px;margin-top:8px}.fill-settings input{display:block;width:100%;min-height:44px;margin:0;accent-color:#155eef}.fill-settings output{font-variant-numeric:tabular-nums}
+
+/* Shared settings groups keep controls and values intact across responsive layouts. */
+#trackSettingsSlot:empty{display:none}
+#desktopHelp h3{font-size:14px;margin:14px 0 8px}
+#mapSettings select{min-width:0}
+#userSettings .activation-settings{margin-top:0;padding-top:0;border-top:0}
