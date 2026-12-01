@@ -58,8 +58,8 @@ jobs:
             gradle -p android-prototype :app:connectedDebugAndroidTest --stacktrace
             adb pull /sdcard/Download/pota-prototype-test.png android-prototype/screen.png
             adb pull /sdcard/Download/pota-map-test.png android-prototype/map-screen.png
-            adb uninstall no.apagg.potakart.test
-            adb uninstall no.apagg.potakart
+            if adb shell pm path no.apagg.potakart.test | grep -q '^package:'; then adb uninstall no.apagg.potakart.test; fi
+            if adb shell pm path no.apagg.potakart | grep -q '^package:'; then adb uninstall no.apagg.potakart; fi
             adb install "$RUNNER_TEMP/pota-upgrade-fixture.apk"
             adb install android-prototype/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
             adb shell am instrument -w -e class no.apagg.potatrack.UpgradeTest -e upgradePhase seed no.apagg.potakart.test/androidx.test.runner.AndroidJUnitRunner > android-prototype/upgrade-seed.txt
