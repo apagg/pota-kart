@@ -25,6 +25,20 @@ jobs:
           path: .geometry-source-cache
           key: daily-geometry-${{ github.run_id }}
           restore-keys: daily-geometry-
+      - name: Refresh verified heritage boundaries from the latest catalogue
+        run: |
+          python3 scripts/test_update_kulturminner.py
+          curl --fail --location --retry 2 --output "$RUNNER_TEMP/pota-NO-heritage.json" https://api.pota.app/program/parks/NO
+          python3 - <<'PYCODE'
+          import importlib.util,json,os
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('dataset',Path('scripts/park-dataset.py'))
+          dataset=importlib.util.module_from_spec(spec);spec.loader.exec_module(dataset)
+          rows=json.loads((Path(os.environ['RUNNER_TEMP'])/'pota-NO-heritage.json').read_text())
+          refs=dataset.validate_catalog(rows,'NO')
+          assert len(refs)>=len(json.loads(Path('data/pota-NO.json').read_text()))*.95
+          PYCODE
+          python3 scripts/update-kulturminner.py --parks "$RUNNER_TEMP/pota-NO-heritage.json" --attempts 2 --timeout 60
       - name: Refresh official sources and build coherent dataset
         run: python3 scripts/park-dataset.py --refresh
       - name: Verify geometry, protected trails and update protocol
