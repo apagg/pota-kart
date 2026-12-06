@@ -92,7 +92,7 @@ public class ParkDataStoreTest {
         context.getSharedPreferences("park-data-check",0).edit().putString("day",clock.day).commit();
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
             MainActivity a=h.owner(scenario);h.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&document.getElementById('androidParkDataStatus')!==null");
-            h.js(a,"map.setView([59,11],14,{animate:false});showLink(pota.find(p=>p.reference==='NO-9999'),false,false);document.getElementById('mobileLocate').click();true");h.until(()->TrackingService.active);h.fix(11,1);h.until(()->TrackingService.points>0);String track=TrackingService.currentName;
+            h.js(a,"multiMode.checked=true;multiMode.dispatchEvent(new Event('change'));clearSelectedParks();map.setView([59,11],14,{animate:false});showLink(pota.find(p=>p.reference==='NO-9999'),false,false);document.getElementById('mobileLocate').click();true");h.until(()->TrackingService.active);h.fix(11,1);h.until(()->TrackingService.points>0);String track=TrackingService.currentName;
             h.waitJs(a,"selectedParks.has('NO-9999')&&gpsInsideRefs.has('NO-9999')");h.js(a,"map.fire('dragstart');true");
             scenario.moveToState(Lifecycle.State.STARTED);remote.manifest=dataset("New",.05).toString();s.sync();scenario.moveToState(Lifecycle.State.RESUMED);a=h.owner(scenario);
             h.waitJs(a,"typeof geometryAtlas!=='undefined'&&geometryAtlas.ready&&pota.find(p=>p.reference==='NO-9999')?.name==='New'&&selectedParks.has('NO-9999')&&document.getElementById('androidParkDataStatus')!==null");
