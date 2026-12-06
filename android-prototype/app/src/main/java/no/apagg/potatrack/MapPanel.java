@@ -79,7 +79,7 @@ final class MapPanel extends WebView {
     }
     void useLatestParkData(){
         if(dead||owner.dataStore==null)return;
-        ParkDataStore.Snapshot next=owner.dataStore.snapshot();if(dataset!=null&&next.version.equals(dataset.version))return;
+        ParkDataStore.Snapshot next=owner.dataStore.snapshot();if(next==null||dataset!=null&&next.version.equals(dataset.version))return;
         evaluateJavascript("window.potaAndroidCaptureDatasetState ? window.potaAndroidCaptureDatasetState() : null",state->{
             if(dead)return;
             restoreState=state!=null&&state.length()<262144?state.replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026"):"null";
@@ -98,9 +98,9 @@ final class MapPanel extends WebView {
         fitPending|=fit;
         File[] files=TrackStore.files(owner);Set<String> selected=owner.selectedTracks();
         boolean gps=owner.gpsEnabled(),active=TrackingService.active;String activeName=TrackingService.currentName,gpsToken=owner.gpsToken;
-        boolean allSpeeds=TrackSettings.allSpeeds(owner),autoStop=TrackSettings.autoStop(owner);String optionsToken=owner.optionsToken;
+        boolean allSpeeds=TrackSettings.allSpeeds(owner),autoStop=TrackSettings.autoStop(owner),rotation=TrackSettings.rotation(owner);String optionsToken=owner.optionsToken;
         String status=TrackingService.status;Double speed=TrackingService.speed;int count=TrackingService.points;
-        StringBuilder key=new StringBuilder(selected.toString()).append(optionsToken).append(allSpeeds).append(autoStop).append(gpsToken).append(gps).append(active).append(status).append(speed).append(count);
+        StringBuilder key=new StringBuilder(selected.toString()).append(optionsToken).append(allSpeeds).append(autoStop).append(rotation).append(gpsToken).append(gps).append(active).append(status).append(speed).append(count);
         for(File f:files)key.append('|').append(stamp(f));
         String dataStatus=owner.dataStore==null?"Parkdata som fulgte appen":owner.dataStore.status(dataset);key.append(dataStatus);
         String next=key.toString();if(next.equals(signature)&&!fitPending)return;signature=next;int request=++generation;
@@ -119,7 +119,7 @@ final class MapPanel extends WebView {
                     catalog.put(new JSONObject().put("id",id).put("time",Long.parseLong(id.substring(5,id.length()-4))).put("points",rows.size()).put("latest",last).put("active",recording).put("selected",visible));
                     if(visible&&!rows.isEmpty())tracks.put(track(f,rows,last));
                 }
-                JSONObject data=new JSONObject().put("parkDataStatus",dataStatus).put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("optionsToken",optionsToken).put("options",new JSONObject().put("recordAllSpeeds",allSpeeds).put("autoStop",autoStop)).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
+                JSONObject data=new JSONObject().put("parkDataStatus",dataStatus).put("tracks",tracks).put("catalog",catalog).put("gps",gps).put("gpsToken",gpsToken).put("optionsToken",optionsToken).put("options",new JSONObject().put("recordAllSpeeds",allSpeeds).put("autoStop",autoStop).put("screenRotation",rotation)).put("recording",active).put("status",status).put("speed",speed==null?JSONObject.NULL:speed).put("points",count);
                 post(()->{
                     if(dead||request!=generation)return;
                     try{

@@ -1,5 +1,8 @@
 # POTA-kart – gjeldende status
 
+## 0.13.6 – kandidat i develop (2026-12-06)
+Godkjent GPS-gjenoppretting, karttilstand og rotasjonsvalg implementert som kandidat. CI og signert APK-publisering ikke verifisert; 0.13.5 er siste leverte Android-versjon. Stabil main 0.12.8.
+
 ## 0.13.5 – levert testversjon i develop (2026-12-01)
 - **Daglige parkdata:** Android kontrollerer katalog og verifiserte parkgrenser én gang per lokal kalenderdag mens appen er i bruk. Bare endrede filer lastes ned. SHA256/størrelseskontroll og atomisk datasettbytte hindrer blandede versjoner. Siste komplette data beholdes uten nett/ved feil, med APK-data som reserve. Nye data brukes ved neste åpning/retur til appen; utsnitt, utvalg og GPS-følgestatus gjenopprettes, native sporopptak fortsetter. Datastatus vises under Innstillinger → Kart.
 - **Server/data:** POTA NO/SE, offisielle NO/SE-grenser og verifiserte kulturminner oppfriskes; godkjente kyststi-/Hvaler-filer bevares. Siste datasettjobb [46745868710](https://github.com/apagg/pota-kart/actions/runs/46745868710) ved serverkode 4920b17f28070460d0e96c77a4cf6df043a3120a = completed/success; publiserte validerte data i 2833cdb980461f21757483009eeff15fe0e9598f. Geometri-, kyststi-, kulturminne- og protokolltester besto.

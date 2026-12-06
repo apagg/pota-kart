@@ -1,6 +1,10 @@
-# POTA Kart 0.13.5
+# POTA Kart 0.13.6
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Android 0.13.6 – under testing (develop)
+
+GPS-gjenoppretting, bevart kartutsnitt og valgfri skjermrotasjon. Ikke levert før CI og signert oppgradering er verifisert.
 
 ## Android 0.13.5 – 2026-12-01 (develop)
 

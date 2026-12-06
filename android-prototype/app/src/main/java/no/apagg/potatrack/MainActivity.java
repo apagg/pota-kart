@@ -21,8 +21,11 @@ public final class MainActivity extends Activity {
     private FrameLayout host;
     private File exporting;
     String gpsToken="",optionsToken="";
-    private final TrackingService.StopListener gpsStopped=reason->{gpsWanted=false;starting=false;sawService=false;if(mapPanel!=null)mapPanel.stopGps(reason);};
+    private final TrackingService.StopListener gpsStopped=reason->{gpsRequest++;gpsWanted=false;starting=false;sawService=false;if(mapPanel!=null)mapPanel.stopGps(reason);};
     private boolean gpsWanted,permissionPending,starting,sawService;
+    private int gpsRequest;
+    private void applyRotation(){setRequestedOrientation(TrackSettings.rotation(this)?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);}
+    @Override public void onConfigurationChanged(android.content.res.Configuration config){super.onConfigurationChanged(config);if(mapPanel!=null)mapPanel.post(()->mapPanel.evaluateJavascript("window.potaAndroidResize && window.potaAndroidResize()",null));}
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable tick=new Runnable(){public void run(){
         if(TrackingService.active){sawService=true;starting=false;}
@@ -33,6 +36,7 @@ public final class MainActivity extends Activity {
     }};
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        applyRotation();
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         getWindow().setStatusBarColor(Color.rgb(247,249,252));getWindow().setNavigationBarColor(Color.rgb(247,249,252));
         if(!TrackingService.active&&getSharedPreferences("state",0).getBoolean("interrupted",false)){
@@ -64,10 +68,11 @@ public final class MainActivity extends Activity {
             case "ready":mapPanel.invalidateTracks();mapPanel.render(false);break;
             case "gps":if(data.opt("enabled") instanceof Boolean){gpsToken=data.optString("token");setGps(data.getBoolean("enabled"));}break;
             case "setting":{
-                String key=data.optString("key");if(!TrackSettings.ALL_SPEEDS.equals(key)&&!TrackSettings.AUTO_STOP.equals(key))return;
+                String key=data.optString("key");if(!TrackSettings.ALL_SPEEDS.equals(key)&&!TrackSettings.AUTO_STOP.equals(key)&&!TrackSettings.ROTATION.equals(key))return;
                 if(!(data.opt("enabled") instanceof Boolean))return;
-                optionsToken=data.optString("token");TrackSettings.prefs(this).edit().putBoolean(key,data.getBoolean("enabled")).apply();mapPanel.render(false);break;
+                optionsToken=data.optString("token");TrackSettings.prefs(this).edit().putBoolean(key,data.getBoolean("enabled")).apply();if(TrackSettings.ROTATION.equals(key))applyRotation();mapPanel.render(false);break;
             }
+            case "retryGps":if(gpsWanted&&TrackingService.active)TrackingService.retryLocation();else setGps(true);break;
             case "select":{
                 File f=track(data.optString("id"));if(f==null||!(data.opt("selected") instanceof Boolean))return;
                 Set<String> ids=selectedTracks();if(data.getBoolean("selected"))ids.add(f.getName());else ids.remove(f.getName());
@@ -89,7 +94,7 @@ public final class MainActivity extends Activity {
     }
     void setGps(boolean enabled){
         gpsWanted=enabled;
-        if(!enabled){starting=false;stopService(new Intent(this,TrackingService.class));mapPanel.render(false);return;}
+        if(!enabled){gpsRequest++;starting=false;stopService(new Intent(this,TrackingService.class));mapPanel.render(false);return;}
         if(TrackingService.active||starting||permissionPending)return;
         ArrayList<String> need=new ArrayList<>();
         if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){need.add(Manifest.permission.ACCESS_COARSE_LOCATION);need.add(Manifest.permission.ACCESS_FINE_LOCATION);}
@@ -98,8 +103,8 @@ public final class MainActivity extends Activity {
         }
         if(!need.isEmpty()){permissionPending=true;requestPermissions(need.toArray(new String[0]),1);return;}
         try{
-            starting=true;startForegroundService(new Intent(this,TrackingService.class));
-            handler.postDelayed(()->{starting=false;if(!TrackingService.active){gpsWanted=false;message(TrackingService.status);}else sawService=true;mapPanel.render(false);},500);
+            final int request=++gpsRequest;starting=true;startForegroundService(new Intent(this,TrackingService.class));
+            handler.postDelayed(()->{if(request!=gpsRequest||!gpsWanted)return;starting=false;if(!TrackingService.active){gpsWanted=false;message(TrackingService.status);}else sawService=true;mapPanel.invalidateTracks();mapPanel.render(false);},5000);
         }catch(Exception e){starting=false;gpsWanted=false;message("Kunne ikke starte GPS-opptak: "+e.getMessage());mapPanel.render(false);}
     }
     void requestMapLocationPermission(){
@@ -120,7 +125,7 @@ public final class MainActivity extends Activity {
         exporting=null;
     }
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(exporting!=null)b.putString("exporting",exporting.getName());}
-    @Override protected void onResume(){super.onResume();resumed=true;dataCheckAt=0;if(mapPanel!=null)mapPanel.useLatestParkData();if(mapPanel!=null)mapPanel.onResume();handler.removeCallbacks(tick);handler.post(tick);}
+    @Override protected void onResume(){super.onResume();resumed=true;dataCheckAt=0;if(mapPanel!=null){mapPanel.onResume();mapPanel.useLatestParkData();mapPanel.invalidateTracks();}handler.removeCallbacks(tick);handler.post(tick);}
     @Override protected void onPause(){resumed=false;handler.removeCallbacks(tick);if(mapPanel!=null)mapPanel.onPause();super.onPause();}
     @Override protected void onDestroy(){TrackingService.removeStopListener(gpsStopped);handler.removeCallbacksAndMessages(null);if(mapPanel!=null){host.removeView(mapPanel);mapPanel.destroy();}super.onDestroy();}
 }

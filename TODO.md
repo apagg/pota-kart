@@ -96,3 +96,8 @@ Godkjent for neste versjon 2026-12-01; implementert og verifisert i 0.13.4. Fast
 ## 0.13.5 – daglig katalog og parkgrenser (levert)
 Samlet datasett, bevarte spesialstier, Android-cache/kontrollsummer/fallback, datastatus under Kart, PC-/mobil-/Android-kontroller og faktisk oppgradering fra publisert 0.13.4 er fullført. Direkte signert APK og godkjent scheduler på main er publisert; se STATUS.
 - [ ] Brukertest på fysisk telefon: daglig kontroll/nettretur, bruk uten nett og nye parkdata ved neste åpning, med spor og kartvalg bevart.
+
+## 0.13.6 – godkjent 2026-12-06
+- [ ] Verifiser GPS-gjenoppretting, karttilstand ved gjenskaping og rotasjonsvalg i Android/PC-mobil CI.
+- [ ] Verifiser faktisk signert oppgradering fra 0.13.5, publiser original APK først etter grønne kontroller.
+- [ ] Fysisk turtest av de tre rettingene.

@@ -28,7 +28,18 @@ public final class TrackingService extends Service implements LocationListener {
     private File file;
     private AlarmManager alarms;
     private PendingIntent wakeup;
-    private long scheduledDeadline;
+    private long scheduledDeadline,lastCallback;
+    private final Runnable recovery=new Runnable(){public void run(){if(!active)return;if(!checkTimeout()&&SystemClock.elapsedRealtime()-lastCallback>=45000)retryLocation();if(active)handler.postDelayed(this,15000);}};
+    static void retryLocation(){if(instance!=null&&active)instance.reconnect();}
+    private void reconnect(){
+        if(!active)return;
+        lastCallback=SystemClock.elapsedRealtime();
+        try{if(!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)){status="GPS er slått av – venter";return;}
+            locations.removeUpdates(this);policy.pause("Venter på GPS – kobler til på nytt");status=policy.status;speed=null;
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER,3000,0,this);
+        }catch(RuntimeException e){status="GPS utilgjengelig – prøver igjen";speed=null;}
+        getSystemService(NotificationManager.class).notify(1,notification());
+    }
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable timeout=()->{cancelTimeout();checkTimeout();};
     private final AlarmManager.OnAlarmListener wakeListener=()->timeout.run();
@@ -53,7 +64,7 @@ public final class TrackingService extends Service implements LocationListener {
             status="Venter på GPS";speed=null;points=0;startForeground(1,notification());
             file=TrackStore.create(this);currentName=file.getName();active=true;watchdog=new GpsAutoStopPolicy(SystemClock.elapsedRealtime());persistDriving();
             getSharedPreferences("state",0).edit().putBoolean("interrupted",true).remove("lastStop").putString("file",currentName).putLong("started",System.currentTimeMillis()).putInt("battery",battery(this)).apply();
-            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER,3000,0,this);armTimeout();
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER,3000,0,this);lastCallback=SystemClock.elapsedRealtime();handler.postDelayed(recovery,15000);armTimeout();
         }catch(Exception e){status="Kunne ikke starte opptak: "+e.getMessage();stopSelf();}
         return START_NOT_STICKY;
     }
@@ -82,6 +93,7 @@ public final class TrackingService extends Service implements LocationListener {
     }
     @Override public void onLocationChanged(Location l){
         if(!active||file==null||checkTimeout())return;
+        lastCallback=SystemClock.elapsedRealtime();
         try{
             long now=SystemClock.elapsedRealtime();Double v=l.hasSpeed()?(double)l.getSpeed():null;
             TrackEngine.Fix fix=new TrackEngine.Fix(l.getLatitude(),l.getLongitude(),l.getTime(),l.getElapsedRealtimeNanos()/1_000_000,l.hasAccuracy()?l.getAccuracy():Double.POSITIVE_INFINITY,v);
@@ -92,10 +104,10 @@ public final class TrackingService extends Service implements LocationListener {
         }catch(Exception e){status="Opptak stoppet – lagring feilet";stopSelf();}
     }
     @Override public void onProviderDisabled(String provider){if(!active)return;policy.pause("GPS er slått av – venter");status=policy.status;speed=null;getSystemService(NotificationManager.class).notify(1,notification());}
-    @Override public void onProviderEnabled(String provider){if(!active)return;policy.pause("Venter på GPS");status=policy.status;}
+    @Override public void onProviderEnabled(String provider){if(!active)return;reconnect();}
     @Override public void onStatusChanged(String provider,int state,Bundle extras){}
     @Override public void onDestroy(){
-        cancelTimeout();TrackSettings.prefs(this).unregisterOnSharedPreferenceChangeListener(settingsListener);
+        handler.removeCallbacks(recovery);cancelTimeout();TrackSettings.prefs(this).unregisterOnSharedPreferenceChangeListener(settingsListener);
         if(locations!=null)locations.removeUpdates(this);active=false;if(instance==this)instance=null;
         if(status.startsWith("Registrerer")||status.startsWith("Pause")||status.startsWith("Venter"))status="Opptak stoppet – sporet er lagret";
         getSharedPreferences("state",0).edit().putBoolean("interrupted",false).putString("lastStop",status).apply();

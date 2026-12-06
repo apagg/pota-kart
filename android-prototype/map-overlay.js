@@ -1,6 +1,10 @@
 // Android-only map integration. The message listener is restricted to the local main frame.
 (()=>{
  let layer,section,catalogKey='',suppressGps=false,pendingGps=null,pendingOptions=null,sequence=0;
+ const viewKey='pota-android-view-v1';
+ let saving=false,saveTimer;
+ const saveView=()=>{if(saving||!restored)return;try{localStorage.setItem(viewKey,JSON.stringify(window.potaAndroidCaptureDatasetState()));}catch(e){}};
+ const scheduleSave=()=>{clearTimeout(saveTimer);saveTimer=setTimeout(saveView,150);};
  const send=data=>window.PotaNative?.postMessage(JSON.stringify(data));
  function setup(){
   if(section)return;
@@ -11,6 +15,9 @@
    const check=section.querySelector('#'+id);check.onchange=()=>{pendingOptions={token:Date.now()+'-'+(++sequence)};send({command:'setting',key,enabled:check.checked,...pendingOptions});};
   }
   document.getElementById('trackSettingsSlot').appendChild(section);
+  const rotation=document.createElement('label');rotation.className='track-option';rotation.style.cssText='display:flex;align-items:center;gap:10px;min-height:48px';rotation.innerHTML='<input type="checkbox" id="androidScreenRotation"><span>Automatisk skjermrotasjon</span>';document.getElementById('mapSettings').append(rotation);const rotationCheck=rotation.querySelector('input');rotationCheck.onchange=()=>{pendingOptions={token:Date.now()+'-'+(++sequence)};send({command:'setting',key:'screenRotation',enabled:rotationCheck.checked,...pendingOptions});};
+  const retry=document.createElement('button');retry.type='button';retry.id='androidRetryGps';retry.textContent='Gjenoppta GPS-sporing';retry.onclick=()=>send({command:'retryGps'});section.insertBefore(retry,document.getElementById('androidTrackList'));
+  map.on('moveend zoomend',scheduleSave);document.addEventListener('pota:selection',scheduleSave);document.addEventListener('pota:gps',scheduleSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveView();});window.addEventListener('pagehide',saveView);
   const status=document.createElement('p');status.id='androidParkDataStatus';status.className='small';status.setAttribute('role','status');document.getElementById('mapSettings').append(status);
   document.addEventListener('pota:gps',e=>{
    if(suppressGps)return;
@@ -28,7 +35,7 @@
  window.potaAndroidCaptureDatasetState=()=>({center:[map.getCenter().lat,map.getCenter().lng],zoom:map.getZoom(),refs:[...selectedParks.keys()],last:lastSelectedRef,following:gpsFollowing,settings:document.getElementById('infoPanel').dataset.mobileView==='settings',open:[...document.querySelectorAll('#infoPanel details[open]')].map(x=>x.id),search:document.getElementById('q').value,call:document.getElementById('activationCallInput').value});
  let restored=false,followingAfterReload=null;
  async function restoreDatasetView(){
-  const state=window.potaDatasetRestoreState;if(restored||!state)return;restored=true;window.potaDatasetRestoreState=null;followingAfterReload=state.following!==false;
+  if(restored)return;restored=true;let state=window.potaDatasetRestoreState;try{state ||= JSON.parse(localStorage.getItem(viewKey)||'null');}catch(e){}if(!state)return;saving=true;window.potaDatasetRestoreState=null;followingAfterReload=state.following!==false;
   startupViewState.interacted=true;startupViewState.settled=true;
   if(Array.isArray(state.center)&&state.center.length===2&&state.center.every(Number.isFinite)&&Number.isFinite(state.zoom))map.setView(state.center,state.zoom,{animate:false});
   for(const ref of state.refs||[]){const p=pota.find(x=>x.reference===ref);if(p)await showLink(p,false,false)}
@@ -36,7 +43,7 @@
   document.getElementById('q').value=state.search||'';document.getElementById('activationCallInput').value=state.call||'';
   for(const id of state.open||[]){const el=document.getElementById(id);if(el?.tagName==='DETAILS')el.open=true;}
   if(state.settings)document.getElementById('mobileSettings').click();
-  followingAfterReload=state.following!==false;
+  followingAfterReload=state.following!==false;saving=false;saveView();
  }
  function updateSettings(data){
   document.getElementById('androidParkDataStatus').textContent=data.parkDataStatus||'Parkdata som fulgte appen';
@@ -44,10 +51,12 @@
    pendingOptions=null;
    document.getElementById('androidRecordAllSpeeds').checked=!!data.options?.recordAllSpeeds;
    document.getElementById('androidAutoStop').checked=data.options?.autoStop!==false;
+   document.getElementById('androidScreenRotation').checked=!!data.options?.screenRotation;
    document.getElementById('androidSpeedHelp').textContent=data.options?.recordAllSpeeds?'Alle hastigheter lagres. Ingen ventetid etter kjøring.':'Punkter over 10 km/t utelates. Etter kjøring kreves minst 90 sekunder og 50 meters bevegelse før lagring gjenopptas.';
   }
   const speed=Number.isFinite(data.speed)?' · '+data.speed.toLocaleString('nb-NO',{maximumFractionDigits:1})+' km/t':'';
-  document.getElementById('androidTrackStatus').textContent=(data.recording?data.status+' · '+data.points+' punkter':data.gps?'Starter GPS-opptak…':(data.status?.startsWith('GPS stoppet automatisk')?data.status:'GPS av – lagrede spor vises i kartet'))+speed;
+  document.getElementById('androidTrackStatus').textContent=(data.recording?data.status+' · '+data.points+' punkter':data.gps?'Starter GPS-opptak…':(data.status&&data.status!=='Klar'?data.status:'GPS av – lagrede spor vises i kartet'))+speed;
+  document.getElementById('androidRetryGps').hidden=!!data.recording&&data.status?.startsWith('Registrerer');
   const catalog=data.catalog||[],key=JSON.stringify(catalog);
   if(key===catalogKey)return;catalogKey=key;
   const list=document.getElementById('androidTrackList');list.replaceChildren();
@@ -73,7 +82,7 @@
   if(!pendingGps||pendingGps.token===data.gpsToken){
    pendingGps=null;window.potaAndroidGpsEnabled=data.gps;
    suppressGps=true;
-   try{if(data.gps&&gpsWatchId===null){locateUser();if(followingAfterReload===false){gpsFollowing=false;syncGpsControl(!lastGps);}}else if(!data.gps&&gpsWatchId!==null)stopGps();}finally{suppressGps=false;}
+   try{if(data.gps&&gpsWatchId===null){locateUser();if(followingAfterReload===false){gpsFollowing=false;syncGpsControl(!lastGps);}followingAfterReload=null;}else if(!data.gps&&gpsWatchId!==null)stopGps();}finally{suppressGps=false;}
   }
   if(!map.getPane('androidTrackPane')){map.createPane('androidTrackPane');map.getPane('androidTrackPane').style.zIndex=645;map.getPane('androidTrackPane').style.pointerEvents='none';}
   layer ||= L.featureGroup().addTo(map);layer.clearLayers();
@@ -87,9 +96,10 @@
    }
   }
   window.potaAndroidTrackState={ids:(data.tracks||[]).map(t=>t.id),tracks:data.tracks?.length||0,segments:(data.tracks||[]).reduce((n,t)=>n+t.segments.length,0),points:(data.tracks||[]).reduce((n,t)=>n+t.segments.reduce((a,s)=>a+s.length,0),0)};
-  map.invalidateSize({pan:false});
+  if(!saving)saveView();
   if(data.fit&&layer.getLayers().length){const b=layer.getBounds();if(b.isValid())map.fitBounds(b.pad(.15),{maxZoom:17,animate:false});}
   return true;
  };
+ window.potaAndroidResize=()=>{const center=map.getCenter(),zoom=map.getZoom();map.invalidateSize({pan:false});map.setView(center,zoom,{animate:false});};
  send({command:'ready'});
 })();

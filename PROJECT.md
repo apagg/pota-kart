@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.5** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.6 (under testing)** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -369,3 +369,6 @@ Brukeren har godkjent daglig kontroll av parkkatalog og verifiserte parkgrenser 
 `scripts/park-dataset.py` publiserer `park-data/manifest.json` med innholdsbasert versjon og SHA256/størrelser, og gzip-objekter under `park-data/objects/`. `ParkDataStore` henter fra develop, gjenbruker identiske lokale/bundlete filer og kontrollerer størrelse, kontrollsum og sikre filstier. Ett helt datasett aktiveres atomisk. Aktivt/forrige datasett og APK-reserven beholdes; en kartøkt er låst til samme versjon. Daglig kontroll bruker telefonens lokale kalenderdag, bare i forgrunnen; feil har 15 minutters venting og observert nettretur tillater nytt forsøk. Nye data brukes ved neste åpning/retur med bevart kartutsnitt, utvalg og følgestatus; native GPS-opptak fortsetter. Status ligger under Kart. Ingen dataoppdatering av bakgrunnskartfliser eller egne GPS-spor.
 
 Fra 0.13.5 bruker oppgraderingsprøven den faktisk publiserte, SHA256-verifiserte 0.13.4-APK-en som seed. Publisheren kopierer original grønn APK uten nytt bygg. Senere uavhengig validerte serverdata og dokumentasjon tillates i sammenligningen, mens runtime-/byggkode må være identisk med testet kilde.
+
+## Android 0.13.6 (godkjent 2026-12-06)
+GPS skal kunne gjenopptas uten omstart; midlertidig signaltap skal ikke avslutte opptak før avtalt 30-minuttersgrense. Kartutsnitt og valg gjenopprettes ved gjenskaping. Skjermrotasjon under Kart, standard av (stående), på følger systemet. Fast signering og sporformat beholdes.

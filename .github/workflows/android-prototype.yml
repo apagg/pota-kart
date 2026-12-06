@@ -34,8 +34,8 @@ jobs:
           python3 scripts/prepare-android-signing.py
       - name: Build signed upgrade fixture and final release
         run: |
-          curl --fail --location --retry 2 --output "$RUNNER_TEMP/pota-upgrade-fixture.apk" https://github.com/apagg/pota-kart/releases/download/v0.13.4-develop/pota-kart-0.13.4.apk
-          echo "5427ac7fb387ac7e263e59093480aec29bb981a25ad36e99f57831916230128a  $RUNNER_TEMP/pota-upgrade-fixture.apk" | sha256sum --check
+          curl --fail --location --retry 2 --output "$RUNNER_TEMP/pota-upgrade-fixture.apk" https://github.com/apagg/pota-kart/releases/download/v0.13.5-develop/pota-kart-0.13.5.apk
+          echo "1028500040ee851d5f67b0bae84ee67da1d8f27c712ece58301ff8fa69bd07c8  $RUNNER_TEMP/pota-upgrade-fixture.apk" | sha256sum --check
           gradle -p android-prototype -PpotaReleaseTest :app:assembleRelease :app:assembleReleaseAndroidTest :app:lintRelease --stacktrace
           cp android-prototype/app/build/outputs/apk/release/app-release.apk pota-kart-${{ env.POTA_VERSION }}.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs pota-kart-${{ env.POTA_VERSION }}.apk > release-certificate.txt

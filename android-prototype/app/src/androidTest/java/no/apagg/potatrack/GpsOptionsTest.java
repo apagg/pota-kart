@@ -66,6 +66,25 @@ public class GpsOptionsTest {
             Thread.sleep(1000);assertFalse(TrackingService.active);
         }
     }
+    @Test public void restoresViewAndRetriesGpsWithoutRestart() throws Exception {
+        context.getSharedPreferences("state",0).edit().clear().commit();
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+            MainActivity a=owner(scenario);waitJs(a,"document.getElementById('androidScreenRotation')!==null");
+            assertEquals("true",js(a,"!document.getElementById('androidScreenRotation').checked"));
+            js(a,"document.getElementById('androidScreenRotation').click();true");until(()->TrackSettings.rotation(context));
+            js(a,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);
+            fix(11,1);until(()->TrackingService.points>0);
+            String track=TrackingService.currentName;
+            js(a,"gpsFollowing=false;syncGpsControl();map.setView([59.2,10.8],13.5,{animate:false});true");
+            Thread.sleep(1000);scenario.recreate();a=owner(scenario);
+            waitJs(a,"document.getElementById('androidScreenRotation')?.checked&&Math.abs(map.getCenter().lat-59.2)<.001&&map.getZoom()===13.5&&gpsFollowing===false");
+            assertTrue(TrackingService.active);assertEquals(track,TrackingService.currentName);
+            int count=TrackingService.points;lm.setTestProviderEnabled("gps",false);Thread.sleep(1000);lm.setTestProviderEnabled("gps",true);
+            js(a,"document.getElementById('androidRetryGps').click();true");fix(11.0001,1);fix(11.0002,1);until(()->TrackingService.points>count);
+            assertEquals(track,TrackingService.currentName);
+            js(a,"document.getElementById('androidScreenRotation').click();true");until(()->!TrackSettings.rotation(context));
+        }
+    }
     @Test public void noSignalStopsWithScreenOffAndStaleAlarmNeverRestartsGps() throws Exception {
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
             MainActivity a=owner(scenario);waitJs(a,"document.getElementById('androidAutoStop')!==null");
