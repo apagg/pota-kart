@@ -77,10 +77,10 @@ public class GpsOptionsTest {
             js(a,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);
             fix(11,1);until(()->TrackingService.points>0);
             String track=TrackingService.currentName;
-            js(a,"showLink(pota.find(park=>park.reference==='NO-3198'),false,false);gpsFollowing=false;syncGpsControl();map.setView([59.2,10.8],13.5,{animate:false});true");
-            waitJs(a,"JSON.parse(localStorage.getItem('pota-android-view-v1'))?.refs.includes('NO-3198')");
+            js(a,"multiMode.checked=false;multiMode.dispatchEvent(new Event('change'));showLink(pota.find(park=>park.reference==='NO-3198'),false,false);gpsFollowing=false;syncGpsControl();map.setView([59.2,10.8],13.5,{animate:false});true");
+            waitJs(a,"JSON.parse(localStorage.getItem('pota-android-view-v1'))?.last==='NO-3198'");
             scenario.recreate();a=owner(scenario);
-            waitJs(a,"document.getElementById('androidScreenRotation')?.checked&&Math.abs(map.getCenter().lat-59.2)<.001&&Math.abs(map.getCenter().lng-10.8)<.001&&map.getZoom()===13.5&&selectedParks.has('NO-3198')&&gpsWatchId!==null&&gpsFollowing===false");
+            waitJs(a,"document.getElementById('androidScreenRotation')?.checked&&Math.abs(map.getCenter().lat-59.2)<.001&&Math.abs(map.getCenter().lng-10.8)<.001&&map.getZoom()===13.5&&!multiMode.checked&&lastSelectedRef==='NO-3198'&&gpsWatchId!==null&&gpsFollowing===false");
             assertTrue(TrackingService.active);assertEquals(track,TrackingService.currentName);
             scenario.onActivity(activity->assertEquals(ActivityInfo.SCREEN_ORIENTATION_USER,activity.getRequestedOrientation()));
             int count=TrackingService.points;
