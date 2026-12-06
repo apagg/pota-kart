@@ -1,6 +1,6 @@
 # POTA-kart – prosjektkunnskap
 
-Sist gjennomgått: 2026-12-01. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
+Sist gjennomgått: 2026-12-06. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
 
 ## Start en ny arbeidsøkt
 1. Følg `AGENTS.md`. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
@@ -14,7 +14,7 @@ Mobilvennlig interaktivt POTA-kart for Norge og Sverige med verifiserte parkgren
 - Repository: https://github.com/apagg/pota-kart
 - Hovedkart: https://apagg.github.io/pota-kart/
 - Hovedversjon: 0.12.8 på `main`, GitHub Pages fra main. Utviklingsgren: `develop`; separat testkart: https://apagg.github.io/pota-kart/test/develop/.
-- Stabil hovedversjon: **0.12.8**; develop: **0.13.6 (under testing)** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
+- Stabil hovedversjon: **0.12.8**; develop: **0.13.6 (publisert Android-testversjon)** (kontroller `README.md`, `index.html` og `app.js` ved ny versjon).
 - `archive/v0.10.0` bevarer eldre kart. Separate forhåndsvisninger finnes under `test/` og er ikke hovedkartet.
 
 ## Varige brukerkrav
@@ -371,4 +371,4 @@ Brukeren har godkjent daglig kontroll av parkkatalog og verifiserte parkgrenser 
 Fra 0.13.5 bruker oppgraderingsprøven den faktisk publiserte, SHA256-verifiserte 0.13.4-APK-en som seed. Publisheren kopierer original grønn APK uten nytt bygg. Senere uavhengig validerte serverdata og dokumentasjon tillates i sammenligningen, mens runtime-/byggkode må være identisk med testet kilde.
 
 ## Android 0.13.6 (godkjent 2026-12-06)
-GPS skal kunne gjenopptas uten omstart; midlertidig signaltap skal ikke avslutte opptak før avtalt 30-minuttersgrense. Kartutsnitt og valg gjenopprettes ved gjenskaping. Skjermrotasjon under Kart, standard av (stående), på følger systemet. Fast signering og sporformat beholdes.
+GPS skal kunne gjenopptas uten omstart; midlertidig signaltap skal ikke avslutte opptak før avtalt 30-minuttersgrense. Kartutsnitt og valg gjenopprettes ved gjenskaping. Skjermrotasjon under Kart, standard av (stående), på følger systemet. Fast signering og sporformat beholdes. Emulator- og webkontrollene samt signert oppgradering fra publisert 0.13.5 er verifisert. Se STATUS for direkte APK-lenke og CI-kjøringer.

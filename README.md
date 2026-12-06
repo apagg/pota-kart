@@ -2,9 +2,11 @@
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
 
-## Android 0.13.6 – under testing (develop)
+## Android 0.13.6 – 2026-12-06 (develop)
 
-GPS-gjenoppretting, bevart kartutsnitt og valgfri skjermrotasjon. Ikke levert før CI og signert oppgradering er verifisert.
+GPS gjenopptar sporing etter midlertidig signaltap. Kartutsnitt, zoom og parkvalg gjenopprettes. Automatisk skjermrotasjon kan slås på under Innstillinger → Kart.
+
+[Last ned signert 0.13.6 APK direkte fra GitHub](https://github.com/apagg/pota-kart/releases/download/v0.13.6-develop/pota-kart-0.13.6.apk). Oppgradering fra 0.13.5 med bevarte spor og innstillinger er verifisert i Android 15-emulator. Se [STATUS.md](STATUS.md) for CI-resultater.
 
 ## Android 0.13.5 – 2026-12-01 (develop)
 

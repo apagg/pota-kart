@@ -1,8 +1,11 @@
 # POTA-kart – gjeldende status
 
-## 0.13.6 – kandidat i develop (2026-12-06)
-Første CI: Android 47669191440 feilet ved Java-kompilering (gpsRequest deklarert etter initialisering av lytter); web 47669191364 feilet på gammel versjonsforventning i test-atlas.cjs. Begge rettet; ny CI må verifiseres før publisering.
-Godkjent GPS-gjenoppretting, karttilstand og rotasjonsvalg implementert som kandidat. CI og signert APK-publisering ikke verifisert; 0.13.5 er siste leverte Android-versjon. Stabil main 0.12.8.
+## 0.13.6 – levert testversjon i develop (2026-12-06)
+- GPS-opptaket venter ved midlertidig signaltap og kan gjenopptas i samme spor. Kartutsnitt, zoom, parkvalg og pauset følging gjenopprettes ved gjenskaping. Innstillinger → Kart har valgfri automatisk skjermrotasjon. Standard er stående.
+- [Android 47671440583](https://github.com/apagg/pota-kart/actions/runs/47671440583) og [Verify POTA map 47671441281](https://github.com/apagg/pota-kart/actions/runs/47671441281) fullførte med `success` for `5e7f0c12c22820667ceece02794811e5595e58c5`. Android 15-emulatoren bekreftet GPS-gjenoppretting, karttilstand og rotasjonsinnstilling. Geometri-, JavaScript- og PC-/mobilkontrollene besto.
+- Den faktisk publiserte 0.13.5-APK-en ble kontrollert med SHA-256 og oppgradert med `adb install -r`. Samme app-ID, fast signering og `versionCode` 13006. Spor, sporvalg, posisjonstillatelse, GPS-/fartsvalg, kallesignal, kartfarge og bakgrunnskart var bevart.
+- [pota-kart-0.13.6.apk](https://github.com/apagg/pota-kart/releases/download/v0.13.6-develop/pota-kart-0.13.6.apk) er originalen fra den grønne Android-kjøringen. [Publisher 47672820814](https://github.com/apagg/pota-kart/actions/runs/47672820814) fullførte med `success` og verifiserte at den offentlige nedlastingen er byte-identisk. Filen er 27632816 byte med SHA-256 `c82dcac79c636b0c9a8ab7d892d22579d13cdc17b656be2b3138e347b16ce021`.
+- Stabil `main` står på 0.12.8. Webtesten på `develop` kjørte med publisering av forhåndsvisning avslått. Fysisk turtest gjenstår.
 
 ## 0.13.5 – levert testversjon i develop (2026-12-01)
 - **Daglige parkdata:** Android kontrollerer katalog og verifiserte parkgrenser én gang per lokal kalenderdag mens appen er i bruk. Bare endrede filer lastes ned. SHA256/størrelseskontroll og atomisk datasettbytte hindrer blandede versjoner. Siste komplette data beholdes uten nett/ved feil, med APK-data som reserve. Nye data brukes ved neste åpning/retur til appen; utsnitt, utvalg og GPS-følgestatus gjenopprettes, native sporopptak fortsetter. Datastatus vises under Innstillinger → Kart.

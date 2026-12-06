@@ -4,7 +4,7 @@ Felles versjonsnummer med webkartet fra `VERSION`. Hovedkartet på main står p�
 
 ## Installering
 
-0.13.6 er testversjonen fra develop. Når den signerte APK-en er publisert, ligger den under [GitHub Releases](https://github.com/apagg/pota-kart/releases). Installer som **Oppdater** over 0.13.5 for å beholde spor og innstillinger. Appen heter **POTA Kart** og har app-ID `no.apagg.potakart`. Den tidligere **POTA Spor**-prototypen lagrer spor separat.
+0.13.6 er testversjonen fra develop. [Last ned den signerte APK-en direkte fra GitHub](https://github.com/apagg/pota-kart/releases/download/v0.13.6-develop/pota-kart-0.13.6.apk). Installer som **Oppdater** over 0.13.5 for å beholde spor og innstillinger. Appen heter **POTA Kart** og har app-ID `no.apagg.potakart`. Den tidligere **POTA Spor**-prototypen lagrer spor separat.
 
 Fra 0.13.4 bruker publiserte APK-er én fast privat signeringsnøkkel og samme app-ID. Senere versjoner kan installeres som **Oppdater**, med lokale spor og innstillinger bevart. Tidligere debug-nøkler ble ikke bevart i byggevedlegg; privatnøkkelen kan ikke gjenopprettes fra APK. Overgangen fra 0.13.3 kan derfor kreve én siste avinstallering. **Eksporter gamle spor først.**
 

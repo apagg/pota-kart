@@ -1,6 +1,6 @@
 # POTA-kart – åpne oppgaver
 
-Sist gjennomgått: 2026-12-01. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
+Sist gjennomgått: 2026-12-06. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
 
 ## Develop: Vestfold og Telemark
 Hovedversjon 0.12.8 er godkjent og publisert 2026-11-29 med grønne kontroller.
@@ -98,6 +98,6 @@ Samlet datasett, bevarte spesialstier, Android-cache/kontrollsummer/fallback, da
 - [ ] Brukertest på fysisk telefon: daglig kontroll/nettretur, bruk uten nett og nye parkdata ved neste åpning, med spor og kartvalg bevart.
 
 ## 0.13.6 – godkjent 2026-12-06
-- [ ] Verifiser GPS-gjenoppretting, karttilstand ved gjenskaping og rotasjonsvalg i Android/PC-mobil CI.
-- [ ] Verifiser faktisk signert oppgradering fra 0.13.5, publiser original APK først etter grønne kontroller.
+- [x] Verifisert GPS-gjenoppretting, karttilstand ved gjenskaping og rotasjonsvalg i Android-/PC-/mobil-CI. Se STATUS.
+- [x] Verifisert signert oppgradering fra publisert 0.13.5. Original APK er publisert etter grønne kontroller. Se STATUS.
 - [ ] Fysisk turtest av de tre rettingene.
