@@ -34,10 +34,25 @@ public final class TrackingService extends Service implements LocationListener {
     private void reconnect(){
         if(!active)return;
         lastCallback=SystemClock.elapsedRealtime();
-        try{if(!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)){status="GPS er slått av – venter";return;}
-            locations.removeUpdates(this);policy.pause("Venter på GPS – kobler til på nytt");status=policy.status;speed=null;
+        if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
+            status="Nøyaktig posisjon mangler";
+            stopSelf();
+            return;
+        }
+        if(!locations.isProviderEnabled(LocationManager.GPS_PROVIDER))return;
+        try{
+            locations.removeUpdates(this);
+            policy.pause("Venter på GPS – kobler til på nytt");
+            status=policy.status;
+            speed=null;
             locations.requestLocationUpdates(LocationManager.GPS_PROVIDER,3000,0,this);
-        }catch(RuntimeException e){status="GPS utilgjengelig – prøver igjen";speed=null;}
+        }catch(SecurityException e){
+            status="Nøyaktig posisjon mangler";
+            stopSelf();
+            return;
+        }catch(IllegalArgumentException e){
+            status="GPS utilgjengelig – prøver igjen";
+        }
         getSystemService(NotificationManager.class).notify(1,notification());
     }
     private final Handler handler=new Handler(Looper.getMainLooper());

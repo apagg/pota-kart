@@ -1,5 +1,6 @@
 package no.apagg.potatrack;
 import android.content.*;
+import android.content.pm.ActivityInfo;
 import android.location.*;
 import android.os.*;
 import androidx.test.core.app.ActivityScenario;
@@ -71,18 +72,28 @@ public class GpsOptionsTest {
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
             MainActivity a=owner(scenario);waitJs(a,"document.getElementById('androidScreenRotation')!==null");
             assertEquals("true",js(a,"!document.getElementById('androidScreenRotation').checked"));
+            scenario.onActivity(activity->assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,activity.getRequestedOrientation()));
             js(a,"document.getElementById('androidScreenRotation').click();true");until(()->TrackSettings.rotation(context));
             js(a,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);
             fix(11,1);until(()->TrackingService.points>0);
             String track=TrackingService.currentName;
-            js(a,"gpsFollowing=false;syncGpsControl();map.setView([59.2,10.8],13.5,{animate:false});true");
-            Thread.sleep(1000);scenario.recreate();a=owner(scenario);
-            waitJs(a,"document.getElementById('androidScreenRotation')?.checked&&Math.abs(map.getCenter().lat-59.2)<.001&&map.getZoom()===13.5&&gpsFollowing===false");
+            js(a,"showLink(pota.find(park=>park.reference==='NO-3198'),false,false);gpsFollowing=false;syncGpsControl();map.setView([59.2,10.8],13.5,{animate:false});true");
+            waitJs(a,"JSON.parse(localStorage.getItem('pota-android-view-v1'))?.refs.includes('NO-3198')");
+            scenario.recreate();a=owner(scenario);
+            waitJs(a,"document.getElementById('androidScreenRotation')?.checked&&Math.abs(map.getCenter().lat-59.2)<.001&&Math.abs(map.getCenter().lng-10.8)<.001&&map.getZoom()===13.5&&selectedParks.has('NO-3198')&&gpsWatchId!==null&&gpsFollowing===false");
             assertTrue(TrackingService.active);assertEquals(track,TrackingService.currentName);
-            int count=TrackingService.points;lm.setTestProviderEnabled("gps",false);Thread.sleep(1000);lm.setTestProviderEnabled("gps",true);
+            scenario.onActivity(activity->assertEquals(ActivityInfo.SCREEN_ORIENTATION_USER,activity.getRequestedOrientation()));
+            int count=TrackingService.points;
+            lm.setTestProviderEnabled("gps",false);
+            until(()->TrackingService.status.contains("GPS er slått av"));
+            assertTrue(TrackingService.active);
+            assertEquals(track,TrackingService.currentName);
+            assertEquals(count,TrackingService.points);
+            lm.setTestProviderEnabled("gps",true);
             js(a,"document.getElementById('androidRetryGps').click();true");fix(11.0001,1);fix(11.0002,1);until(()->TrackingService.points>count);
             assertEquals(track,TrackingService.currentName);
             js(a,"document.getElementById('androidScreenRotation').click();true");until(()->!TrackSettings.rotation(context));
+            scenario.onActivity(activity->assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,activity.getRequestedOrientation()));
         }
     }
     @Test public void noSignalStopsWithScreenOffAndStaleAlarmNeverRestartsGps() throws Exception {

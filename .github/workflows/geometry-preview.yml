@@ -34,6 +34,11 @@ on:
   pull_request:
     branches: ['main']
   workflow_dispatch:
+    inputs:
+      publish_develop_preview:
+        description: 'Publish test/develop to main after explicit approval'
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -145,12 +150,12 @@ jobs:
           name: geometry-browser-checks
           path: candidate/atlas-*.png
       - uses: actions/checkout@v4
-        if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/all-park-geometries' || github.ref == 'refs/heads/refactor/core-geometry-helpers' || github.ref == 'refs/heads/test/pc-ui' || github.ref == 'refs/heads/test/mobile-ui' || github.ref == 'refs/heads/test/activated-parks' || github.ref == 'refs/heads/test/oslofjorden-coast'
+        if: (github.ref == 'refs/heads/develop' && inputs.publish_develop_preview == true) || github.ref == 'refs/heads/feature/all-park-geometries' || github.ref == 'refs/heads/refactor/core-geometry-helpers' || github.ref == 'refs/heads/test/pc-ui' || github.ref == 'refs/heads/test/mobile-ui' || github.ref == 'refs/heads/test/activated-parks' || github.ref == 'refs/heads/test/oslofjorden-coast'
         with:
           ref: main
           path: stable
       - name: Publish isolated test directory
-        if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/all-park-geometries' || github.ref == 'refs/heads/refactor/core-geometry-helpers' || github.ref == 'refs/heads/test/pc-ui' || github.ref == 'refs/heads/test/mobile-ui' || github.ref == 'refs/heads/test/activated-parks' || github.ref == 'refs/heads/test/oslofjorden-coast'
+        if: (github.ref == 'refs/heads/develop' && inputs.publish_develop_preview == true) || github.ref == 'refs/heads/feature/all-park-geometries' || github.ref == 'refs/heads/refactor/core-geometry-helpers' || github.ref == 'refs/heads/test/pc-ui' || github.ref == 'refs/heads/test/mobile-ui' || github.ref == 'refs/heads/test/activated-parks' || github.ref == 'refs/heads/test/oslofjorden-coast'
         run: |
           DEST=all-geometries
           if [ "${{ github.ref }}" = 'refs/heads/develop' ]; then DEST=develop; fi
@@ -185,7 +190,7 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Request GitHub Pages publication
-        if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/feature/all-park-geometries' || github.ref == 'refs/heads/refactor/core-geometry-helpers' || github.ref == 'refs/heads/test/pc-ui' || github.ref == 'refs/heads/test/mobile-ui' || github.ref == 'refs/heads/test/activated-parks' || github.ref == 'refs/heads/test/oslofjorden-coast'
+        if: (github.ref == 'refs/heads/develop' && inputs.publish_develop_preview == true) || github.ref == 'refs/heads/feature/all-park-geometries' || github.ref == 'refs/heads/refactor/core-geometry-helpers' || github.ref == 'refs/heads/test/pc-ui' || github.ref == 'refs/heads/test/mobile-ui' || github.ref == 'refs/heads/test/activated-parks' || github.ref == 'refs/heads/test/oslofjorden-coast'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

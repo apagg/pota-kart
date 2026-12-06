@@ -1,0 +1,9 @@
+# Arbeidsregler for POTA-kart
+
+- GitHub er fasiten. Start hver økt med å lese `PROJECT.md`, `STATUS.md` og `TODO.md` fra gjeldende `develop` på GitHub. Kontroller relevante filer, CI og stabil versjon på `main` før endring. Bruk `HISTORY.md` ved behov.
+- Avtal omfang for nye app- og dataendringer. Gjennomfør godkjent arbeid fra undersøkelse til verifisering og avtalt levering på `develop`. Stabil `main` er 0.12.8. Endringer på `main`, inkludert sammenslåing og skriving av forhåndsvisning under `test/develop`, krever uttrykkelig godkjenning.
+- Android og web bruker felles versjonsnummer fra `VERSION`. Behold Android-app-ID `no.apagg.potakart`, prosjektets faste signeringssertifikat og en stigende `versionCode`. Bevar brukerens innstillinger og spor ved oppgradering. Signeringsnøkkel og passord hører hjemme i det private repository-secretet og sikkerhetskopien.
+- Bevar godkjente parkgrenser, kyststier, Hvaler-data og 61 m stikorridor ved arbeid som berører kartdata. Se `PROJECT.md` for avtalte funksjoner, datakilder og krav til dataintegritet. Avtal eventuell omarbeiding av stisystemet separat.
+- Commit kodeendringer og følg relevante GitHub Actions til `completed/success`. Kjør geometri-, JavaScript- og PC-/mobiltester samt relevante GPS- og Android-tester. Undersøk feil, rett dem og følg erstatningskjøringen til den er ferdig. For rene dokumentendringer holder det å kontrollere resultatet på GitHub.
+- Før Android-levering skal den faste signaturen være verifisert og en faktisk oppgradering i emulator fra forrige publiserte APK med `adb install -r` ha bevart spor og lokale valg. Etter grønne relevante kontroller publiseres originalen fra CI som prerelease på GitHub med SHA-256 og direkte APK-lenke.
+- Oppdater varige beslutninger i `PROJECT.md`, faktiske resultater i `STATUS.md`, åpne oppgaver i `TODO.md` og historikk ved behov. Oppsummer kort, med direkte APK-lenke ved publisering og praktiske tester som eventuelt gjenstår.
