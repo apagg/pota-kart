@@ -8,7 +8,7 @@ on:
       run_id:
         description: 'Successful Android POTA Kart run to publish'
         required: true
-        default: '46742881947'
+        default: '47671440583'
 permissions:
   contents: write
   actions: read
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      PUBLISH_RUN_ID: ${{ inputs.run_id || '46742881947' }}
+      PUBLISH_RUN_ID: ${{ inputs.run_id || '47671440583' }}
     steps:
       - name: Verify successful develop build
         run: |
@@ -32,12 +32,19 @@ jobs:
           import json,os,re
           run=json.load(open('run.json'))
           assert run['status']=='completed' and run['conclusion']=='success'
-          assert run['name']=='Android POTA Kart' and run['head_branch']=='develop'
+          assert run['path']=='.github/workflows/android-prototype.yml' and run['head_branch']=='develop'
           assert run['head_repository']['full_name']==os.environ['GITHUB_REPOSITORY']
           assert re.fullmatch('[0-9a-f]{40}',run['head_sha'])
           with open(os.environ['GITHUB_ENV'],'a') as out:
               out.write('POTA_SOURCE_SHA='+run['head_sha']+'\n')
           PY
+      - name: Verify successful PC and mobile tests for the same commit
+        run: |
+          set -euo pipefail
+          gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/geometry-preview.yml/runs" \
+            -f branch=develop -f head_sha="$POTA_SOURCE_SHA" -f per_page=1 \
+            --jq '.workflow_runs[0] | [.head_sha, .status, .conclusion] | @tsv' > web-run.tsv
+          printf '%s\tcompleted\tsuccess\n' "$POTA_SOURCE_SHA" | diff - web-run.tsv
       - name: Verify app files match the tested commit
         run: |
           set -euo pipefail
@@ -45,7 +52,7 @@ jobs:
           python3 - <<'PY'
           import json
           comparison=json.load(open('comparison.json'))
-          allowed={'PROJECT.md','STATUS.md','TODO.md','HISTORY.md','README.md','android-prototype/README.md','.github/workflows/publish-android-apk.yml','.github/workflows/park-data-update.yml'}
+          allowed={'AGENTS.md','PROJECT.md','STATUS.md','TODO.md','HISTORY.md','README.md','android-prototype/README.md','.github/workflows/publish-android-apk.yml','.github/workflows/park-data-update.yml'}
           assert comparison['status'] in ('ahead','identical')
           # Daily server data is validated independently; the original APK is never rebuilt here.
           assert len(comparison['files'])<300, 'Comparison truncated; inspect the complete diff before publishing'
@@ -65,13 +72,13 @@ jobs:
           POTA_TAG="v$POTA_VERSION-develop"
           POTA_APK="pota-kart-$POTA_VERSION.apk"
           cat > notes.md <<NOTES
-          Testutgave fra develop. Stabil main endres ikke.
+          Testutgave fra develop. Stabilversjonen på main er 0.12.8.
 
           Original APK fra grønn [Android-kjøring](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PUBLISH_RUN_ID), kildekode $POTA_SOURCE_SHA. APK-en er kopiert uten nytt bygg og kontrollert mot byggingens SHA256-fil.
 
-          0.13.5 kontrollerer parkkatalog og verifiserte parkgrenser én gang per dag når appen er i bruk. Bare endrede filer lastes ned. Lagrede data virker uten nett, og mislykket oppdatering beholder siste komplette versjon. Nye data brukes ved neste åpning/retur til kartet; datastatus vises under Innstillinger → Kart.
+          GPS kan koble seg til igjen etter midlertidig signaltap, og du kan velge «Gjenoppta GPS-sporing» under Innstillinger → Spor. Kartutsnitt, zoom og parkvalg gjenopprettes når kartvisningen opprettes på nytt. Automatisk skjermrotasjon kan slås på under Innstillinger → Kart. Standard er stående.
 
-          Installer APK-filen direkte fra vedleggene. Fra publisert 0.13.4 kan denne installeres som Oppdater med spor og innstillinger bevart. APK-en bruker prosjektets faste signeringsnøkkel. Senere versjoner kan installeres som Oppdater med lokale data bevart. Ved overgang fra eldre debug-signert utgave kan én siste avinstallering være nødvendig; eksporter gamle spor først. Oppgradering fra den faktiske publiserte 0.13.4-APK-en med adb install -r og bevarte spor og innstillinger er kontrollert i emulator.
+          Installer APK-filen direkte fra vedleggene. Oppgradering fra den publiserte 0.13.5-APK-en er verifisert i Android 15-emulator med prosjektets faste signeringsnøkkel og bevarte spor og innstillinger. Bruk Oppdater ved installering over 0.13.5.
           NOTES
           if gh release view "$POTA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release download "$POTA_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$POTA_APK" --dir existing
