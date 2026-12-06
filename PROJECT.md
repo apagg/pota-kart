@@ -3,7 +3,7 @@
 Sist gjennomgått: 2026-12-01. **GitHub er fasiten.** Se [STATUS.md](STATUS.md) for siste verifiserte tilstand, [TODO.md](TODO.md) for åpne oppgaver og [HISTORY.md](HISTORY.md) for tidligere arbeidsnotater.
 
 ## Start en ny arbeidsøkt
-1. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
+1. Følg `AGENTS.md`. Les `PROJECT.md`, `STATUS.md` og `TODO.md` fra `develop` på GitHub. Kontroller også stabil main og relevante filer før endring. GitHub er fasiten for begge grenene.
 2. Diskuter forslag og avtal omfang før app- eller dataendringer. Les bare relevante filer; unngå store kodeutdrag i chatten.
 3. Gjør alle nye app-/dataendringer og undersøkelser i `develop`. Jobb der til brukeren er fornøyd. Opprett ny versjon og slå sammen til main først etter uttrykkelig godkjenning; grønne tester kreves før ferdigmelding.
 4. Dokumenter varige beslutninger i PROJECT, oppgaver i TODO, siste faktiske resultat i STATUS og historikk i HISTORY ved behov. Oppsummer kort i chatten.
@@ -52,7 +52,7 @@ Full geometri lastes for relevante utsnitt ved høyere zoom. Overlapp beregnes m
 
 Usikre registerkoblinger skal forbli punkter. Bevar verifiserte kopier ved midlertidige kildefeil, delpolygoner og hull. GeoJSON-koordinater er lengdegrad/breddegrad; kontroller akser ved WFS/EPSG:4326. Ikke beskriv brukerredigerte stier som uendrede offisielle registerdata.
 
-Automatiske arbeidsflyter ligger i `.github/workflows/`. `update-pota-data.yml` oppdaterer POTA-lister og kulturminner daglig; dette er ikke det samme som full regenerering av geometriatlaset. `geometry-preview.yml` validerer kart og nettleseroppførsel ved relevante kodeendringer.
+Automatiske arbeidsflyter ligger i `.github/workflows/`. `update-pota-data.yml` oppdaterer POTA-lister og kulturminner daglig; dette er ikke det samme som full regenerering av geometriatlaset. `geometry-preview.yml` validerer kart og nettleseroppførsel ved relevante kodeendringer. Fra 0.13.6 krever publisering av `test/develop` manuell kjøring med `publish_develop_preview` etter uttrykkelig godkjenning, siden forhåndsvisningen skrives til main.
 
 ## Ufravikelig kvalitetssikring ved kodeendringer
 - Etter **hver kodeendring**: kontroller relevante GitHub Actions-kjøringer til endelig `completed` med `conclusion=success`. En `pending`, `queued`, `in_progress` eller `cancelled` kjøring er **ikke** godkjenning.

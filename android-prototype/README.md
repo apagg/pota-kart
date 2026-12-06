@@ -1,10 +1,10 @@
-# POTA Kart 0.13.5 for Android
+# POTA Kart 0.13.6 for Android
 
 Felles versjonsnummer med webkartet fra `VERSION`. Hovedkartet på main står på 0.12.8. Android 8.0+ med oppdatert Android System WebView.
 
 ## Installering
 
-[Last ned pota-kart-0.13.5.apk direkte fra GitHub](https://github.com/apagg/pota-kart/releases/download/v0.13.5-develop/pota-kart-0.13.5.apk). Installer som **Oppdater** over 0.13.4, med spor og innstillinger bevart. APK og README kan også leveres samlet som ZIP til PC. Dette er en privat test-APK. Appen heter **POTA Kart**, app-ID `no.apagg.potakart`; den gamle **POTA Spor**-prototypen er separat og spor flyttes ikke automatisk derfra.
+0.13.6 er testversjonen fra develop. Når den signerte APK-en er publisert, ligger den under [GitHub Releases](https://github.com/apagg/pota-kart/releases). Installer som **Oppdater** over 0.13.5 for å beholde spor og innstillinger. Appen heter **POTA Kart** og har app-ID `no.apagg.potakart`. Den tidligere **POTA Spor**-prototypen lagrer spor separat.
 
 Fra 0.13.4 bruker publiserte APK-er én fast privat signeringsnøkkel og samme app-ID. Senere versjoner kan installeres som **Oppdater**, med lokale spor og innstillinger bevart. Tidligere debug-nøkler ble ikke bevart i byggevedlegg; privatnøkkelen kan ikke gjenopprettes fra APK. Overgangen fra 0.13.3 kan derfor kreve én siste avinstallering. **Eksporter gamle spor først.**
 
@@ -15,6 +15,7 @@ Under **Innstillinger**: Bruker → Kart → Kartfarger → Spor → Hjelp. Bakg
 - Kartet er eneste hovedvisning, med de samme parkene, søk, parkvalg, farger, fyllgrader og bakgrunnskart som webversjonen. Kartkode, biblioteker og park-/geometridata følger APK-en. Bakgrunnskart og fersk POTA-statistikk bruker internett.
 - Slå på **GPS-knappen i kartet** for å starte automatisk sporlagring. Tillat nøyaktig posisjon og gjerne varsler. Opptaket fortsetter med skjermen av og når du bruker andre apper. Drar du kartet pauses bare følgingen, mens GPS og opptak fortsetter.
 - Slå av GPS for å avslutte opptaket. Varslets **Slå av GPS** gjør det samme; kartknappen oppdateres når kartet vises igjen. Det finnes ingen separat Start/Stopp-knapp.
+- **Innstillinger → Kart** har **Automatisk skjermrotasjon**. Standard er stående. Med valget på følger kartet Androids rotasjonsinnstilling. Utsnitt, zoom og parkvalg gjenopprettes når kartvisningen opprettes på nytt.
 - **Innstillinger → Spor** har status, valg av eldre spor, GPX-eksport og sletting. Ingen geometri-forhåndsvisning. Sletting bekreftes og er sperret for pågående spor.
 - **Siste spor vises alltid i rødt**, også etter at GPS er slått av. Velg eldre spor i tillegg i lilla. Valgene huskes. Et nytt tomt opptak erstatter først siste spor når det har lagret sitt første punkt. Sletter du siste spor, vises neste ikke-tomme spor automatisk.
 - Oppdateringer av spor flytter ikke kartutsnittet. Lange spor forenkles bare visuelt; alle originalpunkter beholdes i lagringen og GPX.
@@ -23,6 +24,7 @@ Under **Innstillinger**: Bruker → Kart → Kartfarger → Spor → Hjelp. Bakg
 
 - **Lagre spor over 10 km/t**: standard av. På lagrer alle hastigheter uten bekreftelsen etter kjøring. Av bruker fartsfilteret og 90 s/50 m bekreftelse. GPS-kvalitet og hoppfiltrering beholdes. Endring forkaster ubekreftede punkter og bryter segmentet, uten å starte eller stoppe GPS. Valget huskes.
 - **Slå av GPS automatisk etter 30 minutter**: standard på. Uavhengige tidsgrenser for ingen reell bevegelse og ingen brukbare GPS-målinger. Små GPS-avvik summeres ikke til falsk bevegelse. Bevegelse vurderes også over 10 km/t når sporlagringen er pauset. Når valget slås på underveis, starter en ny 30-minuttersperiode. Av opphever tidsstoppen. Valget huskes.
+- Ved midlertidig signaltap venter opptaket og prøver å koble seg til igjen. Bruk **Gjenoppta GPS-sporing** i Spor for å prøve på nytt uten omstart. Når signalet kommer tilbake innen tidsgrensen, kan samme opptak fortsette.
 - Automatisk stopp lagrer ingen ubekreftede ventepunkter, bevarer lagrede spor og slår av både native opptak og kartets GPS-watch, også i bakgrunnen. Grunnen vises i innstillingene. GPS må slås på manuelt igjen.
 
 Tiden bruker Androids monotone klokke og kontrolleres av tjenesten, handler og vekkealarmer. En eksakt listener-alarm brukes uten særskilt alarmtillatelse; en inexact idle-allowed alarm er reserve i dyp hvile. Ingen permanent wake lock eller ny spesiell alarmtillatelse. Androids dype batterisparing kan utsette stopp; 30 minutter er grensen, ikke en ubetinget garanti om levering på sekundet. Fysisk batterisparetest gjenstår.
@@ -48,7 +50,7 @@ WebView bruker lokal HTTPS via WebViewAssetLoader, uten filtilgang. AndroidX Web
 
 Repository-secret **POTA_ANDROID_SIGNING** inneholder privat JSON med feltene `keystore` (base64 PKCS12), `storePassword`, `keyPassword` og `alias`. Bevar den private sikkerhetskopien utenfor det offentlige repoet. Ingen private nøkler eller passord følger APK, rapporter eller GitHub-utgivelsen. Det offentlige sertifikatets SHA256 ligger i `signing-certificate.sha256`; workflowen avviser feil nøkkel og bruker aldri tilfeldig debug-signering som reserve for release.
 
-`prepare-android-signing.py` skriver nøkkelen i runnerens private midlertidige mappe og maskerer hemmelighetene. Fra 0.13.5 bruker oppgraderingsprøven den faktiske publiserte 0.13.4-APK-en med kontrollert SHA256 som seed, fremfor den tidligere upubliserte fixture-APK-en. Testen legger inn CSV-spor, synlighetsvalg, farts-/GPS-valg, kallesignal, kartfarge og bakgrunnskart. Den installerer 0.13.5 med samme faste nøkkel og `adb install -r`, uten avinstallering mellom seed/verify, og kontrollerer bevarte data, brukerfelter og ny datastatus.
+`prepare-android-signing.py` skriver nøkkelen i runnerens private midlertidige mappe og maskerer hemmelighetene. Oppgraderingsprøven bruker den faktisk publiserte 0.13.5-APK-en med kontrollert SHA-256 som utgangspunkt. Testen legger inn CSV-spor, synlighetsvalg, farts-/GPS-valg, kallesignal, kartfarge og bakgrunnskart. Den installerer 0.13.6 med samme faste nøkkel og `adb install -r`, uten avinstallering mellom seed/verify, og kontrollerer bevarte data, brukerfelter og ny datastatus.
 
 
 ## Daglige parkdata i 0.13.5
@@ -57,4 +59,4 @@ Appen sjekker datamanifestet ved første bruk hver lokal kalenderdag og mens den
 
 En åpen kartøkt bruker ett fast datasett. Ved neste åpning/retur til appen tas nye data samlet i bruk med gjenopprettet utsnitt, utvalg og GPS-følgestatus; native opptak fortsetter. Innstillinger → Kart viser brukt data og siste kontroll. Et bakgrunnsopptak alene starter ikke datanedlasting. Bakgrunnskart og egne spor inngår ikke i oppdateringen. Objektbufferen beholder aktivt, forrige og eventuelt fortsatt vist datasett.
 
-Oppgraderingsprøven bruker den publiserte, SHA256-verifiserte 0.13.4-APK-en som seed, deretter installeres 0.13.5 med samme faste nøkkel uten avinstallering. Serverjobben og Android-cachen har egne prøver av dataversjon, filbytte, avbrudd, feil, omstart, gammel kartøkt og videreført GPS-opptak.
+Serverjobben og Android-cachen har egne prøver av dataversjon, filbytte, avbrudd, feil, omstart, gammel kartøkt og videreført GPS-opptak.
