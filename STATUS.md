@@ -1,6 +1,7 @@
 # POTA-kart – gjeldende status
 
 ## 0.13.6 – kandidat i develop (2026-12-06)
+Første CI: Android 47669191440 feilet ved Java-kompilering (gpsRequest deklarert etter initialisering av lytter); web 47669191364 feilet på gammel versjonsforventning i test-atlas.cjs. Begge rettet; ny CI må verifiseres før publisering.
 Godkjent GPS-gjenoppretting, karttilstand og rotasjonsvalg implementert som kandidat. CI og signert APK-publisering ikke verifisert; 0.13.5 er siste leverte Android-versjon. Stabil main 0.12.8.
 
 ## 0.13.5 – levert testversjon i develop (2026-12-01)

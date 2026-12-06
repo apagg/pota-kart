@@ -21,9 +21,9 @@ public final class MainActivity extends Activity {
     private FrameLayout host;
     private File exporting;
     String gpsToken="",optionsToken="";
+    private int gpsRequest;
     private final TrackingService.StopListener gpsStopped=reason->{gpsRequest++;gpsWanted=false;starting=false;sawService=false;if(mapPanel!=null)mapPanel.stopGps(reason);};
     private boolean gpsWanted,permissionPending,starting,sawService;
-    private int gpsRequest;
     private void applyRotation(){setRequestedOrientation(TrackSettings.rotation(this)?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);}
     @Override public void onConfigurationChanged(android.content.res.Configuration config){super.onConfigurationChanged(config);if(mapPanel!=null)mapPanel.post(()->mapPanel.evaluateJavascript("window.potaAndroidResize && window.potaAndroidResize()",null));}
     private final Handler handler=new Handler(Looper.getMainLooper());
