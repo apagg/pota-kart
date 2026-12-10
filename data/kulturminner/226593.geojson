@@ -138,16 +138,16 @@
       "title": "Dieses Dokument"
     },
     {
-      "href": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/226593?f=html",
-      "rel": "alternate",
-      "type": "text/html",
-      "title": "Dieses Dokument als HTML"
-    },
-    {
       "href": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/226593?f=fgb",
       "rel": "alternate",
       "type": "application/flatgeobuf",
       "title": "Dieses Dokument als FlatGeobuf"
+    },
+    {
+      "href": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/226593?f=html",
+      "rel": "alternate",
+      "type": "text/html",
+      "title": "Dieses Dokument als HTML"
     },
     {
       "href": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/226593?f=csv",
@@ -163,7 +163,7 @@
     }
   ],
   "cacheMetadata": {
-    "verifiedDate": "2026-12-09",
+    "verifiedDate": "2026-12-10",
     "sourceUrl": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/226593?f=json",
     "sourceUrls": [
       "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/226593?f=json"
