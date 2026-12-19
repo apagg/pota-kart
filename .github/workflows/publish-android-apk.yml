@@ -8,7 +8,7 @@ on:
       run_id:
         description: 'Successful Android POTA Kart run to publish'
         required: true
-        default: '47671440583'
+        default: '50536260207'
 permissions:
   contents: write
   actions: read
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
-      PUBLISH_RUN_ID: ${{ inputs.run_id || '47671440583' }}
+      PUBLISH_RUN_ID: ${{ inputs.run_id || '50536260207' }}
     steps:
       - name: Verify successful develop build
         run: |
@@ -76,9 +76,11 @@ jobs:
 
           Original APK fra grønn [Android-kjøring](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PUBLISH_RUN_ID), kildekode $POTA_SOURCE_SHA. APK-en er kopiert uten nytt bygg og kontrollert mot byggingens SHA256-fil.
 
-          GPS kan koble seg til igjen etter midlertidig signaltap, og du kan velge «Gjenoppta GPS-sporing» under Innstillinger → Spor. Kartutsnitt, zoom og parkvalg gjenopprettes når kartvisningen opprettes på nytt. Automatisk skjermrotasjon kan slås på under Innstillinger → Kart. Standard er stående.
+          0.13.7 kan bekrefte bevegelse fra flere gode posisjonsmålinger når telefonen viser for lav fart. Grensen for automatisk stopp er fortsatt 30 minutter uten bevegelse eller brukbart signal.
 
-          Installer APK-filen direkte fra vedleggene. Oppgradering fra den publiserte 0.13.5-APK-en er verifisert i Android 15-emulator med prosjektets faste signeringsnøkkel og bevarte spor og innstillinger. Bruk Oppdater ved installering over 0.13.5.
+          Ved uventet stopp velger du Innstillinger → Spor → Eksporter diagnoselogg. Loggen lagres lokalt uten koordinater.
+
+          Installer som Oppdater over 0.13.6. Oppgradering fra den publiserte 0.13.6-APK-en med bevarte spor og innstillinger er testet i Android 15-emulator.
           NOTES
           if gh release view "$POTA_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release download "$POTA_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$POTA_APK" --dir existing
