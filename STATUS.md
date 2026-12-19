@@ -1,5 +1,12 @@
 # POTA-kart – gjeldende status
 
+## 0.13.7 – publisert testversjon i develop (2026-12-19)
+
+- Automatisk GPS-stopp tar hensyn til bekreftet forflytning ved uriktig lav fart. I en simulert totimerstur med fart oppgitt som 0 eller 0,1 m/s fortsatte opptaket. Stillstand og signaltap ga fortsatt stopp etter 30 minutter. Årsaken til tidligere feltstopp er uavklart.
+- Lokal diagnoselogg kan eksporteres under Innstillinger → Spor. En lokal test med 10 000 hendelser og simulert filvelger bekreftet størrelsesgrense og kronologisk eksport.
+- [Android 50536260207](https://github.com/apagg/pota-kart/actions/runs/50536260207) og [PC/mobil 50536260383](https://github.com/apagg/pota-kart/actions/runs/50536260383) fullførte med success for `dad76b90ce0604ae258a23e4981c6d2f1c7d506c`. Android 15-emulatoren kontrollerte signert oppgradering fra publisert 0.13.6 med bevarte spor og innstillinger. Felles versjon 0.13.7, Android versionCode 13007.
+- [Signert APK](https://github.com/apagg/pota-kart/releases/download/v0.13.7-develop/pota-kart-0.13.7.apk) på 27772948 byte, SHA-256 `032b09ebdc562f180c12c98a11cb7ed8db15f8c81c0777cbbc1c68aef1a8b942`. [Publisering 50537104797](https://github.com/apagg/pota-kart/actions/runs/50537104797) kontrollerte offentlig nedlasting mot originalbygget. Stabil main er 0.12.8.
+
 ## 0.13.6 – levert testversjon i develop (2026-12-06)
 - GPS-opptaket venter ved midlertidig signaltap og kan gjenopptas i samme spor. Kartutsnitt, zoom, parkvalg og pauset følging gjenopprettes ved gjenskaping. Innstillinger → Kart har valgfri automatisk skjermrotasjon. Standard er stående.
 - [Android 47671440583](https://github.com/apagg/pota-kart/actions/runs/47671440583) og [Verify POTA map 47671441281](https://github.com/apagg/pota-kart/actions/runs/47671441281) fullførte med `success` for `5e7f0c12c22820667ceece02794811e5595e58c5`. Android 15-emulatoren bekreftet GPS-gjenoppretting, karttilstand og rotasjonsinnstilling. Geometri-, JavaScript- og PC-/mobilkontrollene besto.

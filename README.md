@@ -1,6 +1,12 @@
-# POTA Kart 0.13.6
+# POTA Kart 0.13.7
 
 Mobilvennlig webkart for POTA-parker i Norge og Sverige.
+
+## Android 0.13.7 – 2026-12-19 (develop)
+
+Ved lav rapportert fart bruker appen også forflytning over flere GPS-målinger for å oppdage bevegelse. Ved uventet stopp kan du velge **Innstillinger → Spor → Eksporter diagnoselogg**. Loggen lagres lokalt uten koordinater.
+
+[Last ned signert APK for 0.13.7](https://github.com/apagg/pota-kart/releases/download/v0.13.7-develop/pota-kart-0.13.7.apk). Velg **Oppdater** over 0.13.6 for å beholde spor og innstillinger.
 
 ## Android 0.13.6 – 2026-12-06 (develop)
 

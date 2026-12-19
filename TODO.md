@@ -1,6 +1,6 @@
 # POTA-kart – åpne oppgaver
 
-Sist gjennomgått: 2026-12-06. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
+Sist gjennomgått: 2026-12-19. **Kun aktive eller bevisst utsatte oppgaver** står her. Historiske avkrysninger og gamle CI-kjøringer finnes i [HISTORY.md](HISTORY.md).
 
 ## Develop: Vestfold og Telemark
 Hovedversjon 0.12.8 er godkjent og publisert 2026-11-29 med grønne kontroller.
@@ -101,3 +101,6 @@ Samlet datasett, bevarte spesialstier, Android-cache/kontrollsummer/fallback, da
 - [x] Verifisert GPS-gjenoppretting, karttilstand ved gjenskaping og rotasjonsvalg i Android-/PC-/mobil-CI. Se STATUS.
 - [x] Verifisert signert oppgradering fra publisert 0.13.5. Original APK er publisert etter grønne kontroller. Se STATUS.
 - [ ] Fysisk turtest av de tre rettingene.
+
+## 0.13.7 – feltkontroll
+- [ ] Prøv en lengre gåtur med automatisk stopp på. Ved uventet stopp, eksporter diagnoseloggen fra Innstillinger → Spor og noter tidspunktet. Undersøk stoppgrunn, målinger og tidsfrister.
