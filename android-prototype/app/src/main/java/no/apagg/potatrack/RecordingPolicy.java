@@ -22,6 +22,12 @@ public final class RecordingPolicy {
         recordAllSpeeds=enabled;clearPending();filter.setAllowHighSpeed(enabled);
         if(enabled)afterDriving=false;
     }
+    int pendingCount(){return pending.size();}
+    String measurementReason(){
+        if(!filter.usable && filter.status.startsWith("Registrerer"))return "gammelt eller duplisert tidspunkt";
+        if(!filter.status.startsWith("Registrerer"))return filter.status;
+        return afterDriving?"venter på bekreftet gange":"under 3 m fra forrige punkt";
+    }
     public boolean waitingAfterDriving(){return afterDriving;}
     private void clearPending(){pending.clear();started=-1;lastMoving=-1;movement=0;}
     public void pause(String reason){filter.pause(reason);clearPending();status=reason;speedKmh=null;}

@@ -101,7 +101,16 @@ public class GpsOptionsTest {
             MainActivity a=owner(scenario);waitJs(a,"document.getElementById('androidAutoStop')!==null");
             js(a,"document.getElementById('mobileLocate').click();true");until(()->TrackingService.active);fix(11,1);until(()->TrackingService.points>0);
             File saved=new File(TrackStore.directory(context),TrackingService.currentName);int count=TrackStore.read(saved).size();
+            waitJs(a,"document.querySelector('#androidTrackSettings #androidExportDiagnostics')?.textContent==='Eksporter diagnoselogg'");
             lm.setTestProviderEnabled("gps",false);ageDeadline("lastSignal",4000);homeAndSleep();until(()->!TrackingService.active);
+            until(()->{
+                try{
+                    String log=new String(GpsLog.snapshot(context.getFilesDir()),java.nio.charset.StandardCharsets.UTF_8);
+                    return log.contains("Stopp: NO_SIGNAL") && log.contains("til_stopp_s=0")
+                        && log.contains("nøyaktighet_m=") && log.contains("forkastet=")
+                        && !log.contains("59.0,11.0");
+                }catch(IOException e){return false;}
+            });
             assertTrue(TrackingService.status.contains("uten brukbart signal"));assertEquals("true",js(a,"gpsWatchId===null"));assertEquals(count,TrackStore.read(saved).size());
             context.sendBroadcast(new Intent(context,TrackingService.TimeoutReceiver.class).setAction("no.apagg.potatrack.CHECK_TIMEOUT"));Thread.sleep(500);assertFalse(TrackingService.active);
             wake();waitJs(a,"gpsWatchId===null&&document.getElementById('androidTrackStatus').textContent.includes('uten brukbart signal')");

@@ -3,6 +3,26 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GpsAutoStopPolicyTest {
+    @Test public void twoHourWalkWithIncorrectSpeedContinuesUntilRealStop(){
+        for(double speed:new double[]{0,.1,1.25}){
+            GpsAutoStopPolicy policy=new GpsAutoStopPolicy(0);
+            for(long t=0;t<=7_200_000;t+=3000){
+                assertNull(policy.reason(t));
+                policy.observe(f(11+t/50_000_000.0,t,speed,4),t);
+            }
+            long stop=policy.deadline();
+            assertTrue(stop>8_940_000);
+            for(long t=7_203_000;t<stop;t+=3000)policy.observe(f(11.144,t,0,4),t);
+            assertEquals(GpsAutoStopPolicy.Reason.NO_MOVEMENT,policy.reason(stop));
+        }
+    }
+    @Test public void isolatedOffsetAndReturnCannotConfirmWalking(){
+        GpsAutoStopPolicy policy=new GpsAutoStopPolicy(0);
+        for(long t=0;t<=1_800_000;t+=15000){
+            policy.observe(f(t%60000==15000?11.0004:11,t,0,4),t);
+        }
+        assertEquals(GpsAutoStopPolicy.Reason.NO_MOVEMENT,policy.reason(1_800_000));
+    }
     TrackEngine.Fix f(double lon,long t,double speed,double accuracy){return new TrackEngine.Fix(59,lon,1700000000000L+t,t,accuracy,speed);}
     @Test public void noSignalExpiresAtThirtyMinutesNotBefore(){
         GpsAutoStopPolicy p=new GpsAutoStopPolicy(1000);assertEquals(1_800_000,GpsAutoStopPolicy.TIMEOUT_MS);

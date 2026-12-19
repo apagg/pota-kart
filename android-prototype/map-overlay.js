@@ -16,6 +16,16 @@
   }
   document.getElementById('trackSettingsSlot').appendChild(section);
   const rotation=document.createElement('label');rotation.className='track-option';rotation.style.cssText='display:flex;align-items:center;gap:10px;min-height:48px';rotation.innerHTML='<input type="checkbox" id="androidScreenRotation"><span>Automatisk skjermrotasjon</span>';document.getElementById('mapSettings').append(rotation);const rotationCheck=rotation.querySelector('input');rotationCheck.onchange=()=>{pendingOptions={token:Date.now()+'-'+(++sequence)};send({command:'setting',key:'screenRotation',enabled:rotationCheck.checked,...pendingOptions});};
+  const diagnostics=document.createElement('button');
+  diagnostics.type='button';
+  diagnostics.id='androidExportDiagnostics';
+  diagnostics.textContent='Eksporter diagnoselogg';
+  diagnostics.onclick=()=>send({command:'exportDiagnostics'});
+  const help=document.createElement('p');
+  help.className='small';
+  help.textContent='GPS-hendelser, fart og nøyaktighet lagres lokalt uten koordinater. De eldste oppføringene slettes automatisk.';
+  const list=document.getElementById('androidTrackList');
+  list.before(diagnostics,help);
   const retry=document.createElement('button');retry.type='button';retry.id='androidRetryGps';retry.textContent='Gjenoppta GPS-sporing';retry.onclick=()=>send({command:'retryGps'});section.insertBefore(retry,document.getElementById('androidTrackList'));
   map.on('moveend zoomend',scheduleSave);multiMode.addEventListener('change',scheduleSave);document.addEventListener('pota:selection',scheduleSave);document.addEventListener('pota:gps',scheduleSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveView();});window.addEventListener('pagehide',saveView);
   const status=document.createElement('p');status.id='androidParkDataStatus';status.className='small';status.setAttribute('role','status');document.getElementById('mapSettings').append(status);

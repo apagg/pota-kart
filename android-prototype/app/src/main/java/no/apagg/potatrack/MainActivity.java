@@ -40,6 +40,7 @@ public final class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         getWindow().setStatusBarColor(Color.rgb(247,249,252));getWindow().setNavigationBarColor(Color.rgb(247,249,252));
         if(!TrackingService.active&&getSharedPreferences("state",0).getBoolean("interrupted",false)){
+            GpsLog.event(this,"Forrige opptak avbrutt uten registrert stopp");
             TrackingService.status="Forrige opptak ble avbrutt. Lagrede punkter er bevart.";
             getSharedPreferences("state",0).edit().putBoolean("interrupted",false).apply();
         }
@@ -78,6 +79,14 @@ public final class MainActivity extends Activity {
                 Set<String> ids=selectedTracks();if(data.getBoolean("selected"))ids.add(f.getName());else ids.remove(f.getName());
                 getSharedPreferences("tracks",0).edit().putStringSet("visible",ids).apply();mapPanel.render(false);break;
             }
+            case "exportDiagnostics":{
+                Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TITLE,"pota-gps-"+System.currentTimeMillis()+".txt");
+                try{startActivityForResult(picker,3);}
+                catch(ActivityNotFoundException e){message("Kunne ikke åpne filvelgeren");}
+                break;
+            }
             case "export":{
                 File f=track(data.optString("id"));if(f==null)return;exporting=f;
                 Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE,f.getName().replace(".csv",".gpx"));startActivityForResult(i,2);break;
@@ -94,7 +103,7 @@ public final class MainActivity extends Activity {
     }
     void setGps(boolean enabled){
         gpsWanted=enabled;
-        if(!enabled){gpsRequest++;starting=false;stopService(new Intent(this,TrackingService.class));mapPanel.render(false);return;}
+        if(!enabled){gpsRequest++;starting=false;TrackingService.stopFromMap(this);mapPanel.render(false);return;}
         if(TrackingService.active||starting||permissionPending)return;
         ArrayList<String> need=new ArrayList<>();
         if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){need.add(Manifest.permission.ACCESS_COARSE_LOCATION);need.add(Manifest.permission.ACCESS_FINE_LOCATION);}
@@ -105,7 +114,7 @@ public final class MainActivity extends Activity {
         try{
             final int request=++gpsRequest;starting=true;startForegroundService(new Intent(this,TrackingService.class));
             handler.postDelayed(()->{if(request!=gpsRequest||!gpsWanted)return;starting=false;if(!TrackingService.active){gpsWanted=false;message(TrackingService.status);}else sawService=true;mapPanel.invalidateTracks();mapPanel.render(false);},5000);
-        }catch(Exception e){starting=false;gpsWanted=false;message("Kunne ikke starte GPS-opptak: "+e.getMessage());mapPanel.render(false);}
+        }catch(Exception e){starting=false;gpsWanted=false;GpsLog.event(this,"Tjenestestart feilet "+e.getClass().getSimpleName());message("Kunne ikke starte GPS-opptak: "+e.getMessage());mapPanel.render(false);}
     }
     void requestMapLocationPermission(){
         if(permissionPending)return;
@@ -116,11 +125,14 @@ public final class MainActivity extends Activity {
         mapPanel.replyLocationPermission();
         if(!gpsWanted)return;
         if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED){setGps(true);}
-        else{gpsWanted=false;message("Tillat nøyaktig posisjon for å lagre spor når GPS er på.");mapPanel.render(false);}
+        else{gpsWanted=false;GpsLog.event(this,"GPS avvist: mangler nøyaktig posisjon");message("Tillat nøyaktig posisjon for å lagre spor når GPS er på.");mapPanel.render(false);}
     }
     void message(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==3 && result==RESULT_OK && data!=null && data.getData()!=null){
+            GpsLog.export(this,data.getData());
+        }
         if(request==2&&result==RESULT_OK&&data!=null&&data.getData()!=null&&exporting!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new IOException();TrackStore.gpx(exporting,out);message("GPX lagret");}catch(IOException e){message("Kunne ikke eksportere GPX");}}
         exporting=null;
     }
